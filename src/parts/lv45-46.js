@@ -1,15 +1,15 @@
 LEVEL_DATA.push(
 {lv:45, label:"優級 ⑤", cefr:"C2", groups:[
-["說明專業背景",`I spent nearly two decades in biomedical research before I moved into teaching.|在轉向教學之前，我在生物醫學研究領域待了將近二十年。
-My lab work focused on how the immune system can be trained to recognize tumors.|我在實驗室的研究，聚焦在如何訓練免疫系統去辨識腫瘤。
-That background makes me instinctively skeptical of exaggerated health claims.|那樣的背景讓我本能地對誇大的健康宣稱抱持懷疑。
-I'm comfortable reading clinical data, but I'm careful not to overstate what it shows.|我很習慣閱讀臨床數據，但我會小心不誇大它所顯示的內容。
-Research taught me that being wrong is part of the process, not a personal failure.|研究教會我，犯錯是過程的一部分，而不是個人的失敗。
-I bring the same discipline to investing that I once brought to experiments.|我把過去做實驗的那份紀律，同樣帶進了投資裡。
-People sometimes assume scientists are cold, but most of us are driven by curiosity.|人們有時以為科學家很冷漠，但我們大多數人其實是被好奇心驅動的。
+["說明專業背景",`I worked in engineering for fifteen years before I moved into teaching.|在轉向教學之前，我做了十五年的工程師。
+My background taught me to break big problems into smaller, testable pieces.|我的背景教會我把大問題拆成可以測試的小部分。
+That experience makes me instinctively skeptical of claims that sound too good to be true.|那段經歷讓我本能地對聽起來好得不像真的說法抱持懷疑。
+I'm comfortable reading data, but I'm careful not to overstate what it shows.|我很習慣閱讀數據，但我會小心不誇大它所顯示的內容。
+My old job taught me that being wrong is part of the process, not a personal failure.|我以前的工作教會我，犯錯是過程的一部分，而不是個人的失敗。
+I bring the same discipline to my new career that I brought to my old one.|我把過去工作的那份紀律，同樣帶進了新的職涯。
+People sometimes assume engineers are cold, but most of us are driven by curiosity.|人們有時以為工程師很冷漠，但我們大多數人其實是被好奇心驅動的。
 Explaining complex ideas simply is the skill I've worked hardest to develop.|把複雜的概念簡單地解釋清楚，是我最努力培養的能力。
-My academic training shapes how I structure every lesson I teach.|我的學術訓練，影響了我設計每一堂課的方式。
-I see teaching as a natural extension of the research I used to do.|我把教學看作我過去研究工作的自然延伸。`],
+My training shapes how I structure every lesson I teach.|我受過的訓練，影響了我設計每一堂課的方式。
+I see teaching as a natural extension of the work I used to do.|我把教學看作我過去工作的自然延伸。`],
 ["深度時事：醫療資源",`Hospitals in many countries are struggling with chronic staff shortages.|很多國家的醫院都在面對長期的人力短缺。
 Nurses are leaving the profession, citing burnout and inadequate pay.|護理師以倦怠和薪資不足為由，正在離開這個行業。
 Waiting times for specialist appointments have stretched to months in some places.|在某些地方，專科門診的等候時間已經拉長到好幾個月。
@@ -30,14 +30,14 @@ I wonder whether a skeptical reader would find this fully convincing.|我在想�
 This section is clearly important to you, but its relevance isn't obvious to the reader yet.|這一段顯然對你很重要，但對讀者來說它的關聯性還不夠明顯。
 With a tighter conclusion, this would be genuinely excellent.|如果結論再收得緊一點，這會真的非常出色。
 I'm only being this detailed because I think the work deserves it.|我會這麼仔細，是因為我覺得這份作品值得。`],
-["回憶與家人",`My father used to take my eldest son fishing every Sunday morning.|我父親以前每個星期天早上都會帶我大兒子去釣魚。
+["回憶與家人",`My grandfather used to take me fishing every Sunday morning.|我爺爺以前每個星期天早上都會帶我去釣魚。
 He rarely said much, but he showed his love through small, steady acts.|他很少說話，但他用小而持續的行動表達他的愛。
-I still keep the old watch he wore every day until the end.|我還留著他每天戴到最後的那支舊手錶。
-Visiting his grave has become a quiet ritual of reflection for me.|去他墳前，已經成為我安靜反思的一種儀式。
+I still keep the old watch he wore every day.|我還留著他每天戴的那支舊手錶。
+Looking through his old photos has become a quiet ritual for me.|翻看他的舊照片，已經成為我安靜的一種儀式。
 I find myself repeating phrases he used, often without noticing.|我常常發現自己在重複他說過的話，自己都沒注意到。
-My son talks about his grandfather with a tenderness that moves me.|我兒子說起他外公時的那份溫柔，總是讓我很感動。
+My cousins talk about him with a tenderness that moves me.|我的表兄弟姊妹說起他時的那份溫柔，總是讓我很感動。
 There are questions I wish I'd asked him while I still had the chance.|有些問題我真希望在還有機會的時候問他。
-Grief has softened over the years, but it never entirely disappears.|悲傷隨著歲月變得柔和，但從不曾完全消失。
+Missing him has softened over the years, but it never entirely disappears.|對他的思念隨著歲月變得柔和，但從不曾完全消失。
 I try to carry forward the patience he showed me as a child.|我試著把他在我小時候展現的耐心延續下去。
 In many ways, he's still guiding the choices I make.|在很多方面，他仍然在引導我做出的選擇。`],
 ["精準的商業提案",`Our proposal addresses three pain points your team identified in the last quarter.|我們的提案針對貴團隊上一季提出的三個痛點。

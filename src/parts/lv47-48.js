@@ -17,8 +17,8 @@ We've grown faster than our systems, and the cracks are starting to show.|我們
 Our best people are overextended, and burnout is a genuine risk.|我們最好的人才負擔過重，倦怠是真實存在的風險。
 Brand awareness is high, but conversion remains stubbornly low.|品牌知名度很高，但轉換率一直低迷。
 We need to diversify revenue without diluting what makes us distinctive.|我們需要讓收入多元化，又不能稀釋讓我們與眾不同的特色。
-Running the business largely on my own means every bottleneck runs through me.|事業大部分由我一個人經營，代表每個瓶頸都卡在我身上。
-Moving customers to our own website has been slower than I hoped.|把客人轉移到我們自己的官網，比我希望的還慢。
+Running a small team means every bottleneck eventually runs through me.|經營一個小團隊，代表每個瓶頸最後都會卡在我身上。
+Moving customers to our own app has been slower than I hoped.|把客人轉移到我們自己的 App，比我希望的還慢。
 The challenge is building something sustainable rather than chasing short-term spikes.|挑戰在於建立可以永續的東西，而不是追逐短期的高峰。`],
 ["深度時事：醫療 AI",`AI tools are now helping radiologists spot abnormalities on scans.|AI 工具現在正在協助放射科醫師在影像上找出異常。
 Early studies are promising, but real-world performance can differ from lab results.|早期研究很有潛力，但實際應用的表現可能跟實驗室結果不同。
@@ -134,7 +134,7 @@ Some argue the money would do more good addressing problems on Earth.|有些人�
 The next decade will likely determine the rules for how space is shared.|未來十年很可能會決定太空要如何共享的規則。`],
 ["表達深刻感謝",`You stood by me during the most fragile period of my life, and I won't forget it.|在我人生中最脆弱的時期，你一直陪在我身邊，我不會忘記。
 You never made me feel like a burden, even when I needed so much.|就算我需要那麼多幫助，你也從來沒讓我覺得自己是個負擔。
-The way you handled my sons during my treatment meant everything.|在我治療期間，你照顧我兒子的方式對我意義重大。
+The way you looked after my kids while I was in the hospital meant everything.|我住院期間你照顧我孩子的方式，對我意義重大。
 You believed in this business before I had any proof it would work.|在我還沒有任何證據證明它可行之前，你就相信這個事業了。
 Your steady presence made the uncertainty bearable.|你穩定的陪伴，讓那些不確定變得可以承受。
 I hope one day I can offer someone the kindness you showed me.|我希望有一天，我也能把你給我的善意給別人。

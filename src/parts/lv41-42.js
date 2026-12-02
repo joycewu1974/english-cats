@@ -117,7 +117,7 @@ We often feel responsible for outcomes we never actually controlled.|我們常�
 Leaders are responsible not just for decisions but for the culture they create.|領導者不只要為決定負責，也要為他們創造的文化負責。
 It's easier to point fingers than to ask what part we played.|指責別人比問自己扮演了什麼角色容易多了。
 Once people start listening to you, you have to be more careful about what you say.|一旦人們開始聽你說話，你就必須更謹慎地說話。
-Raising children alone taught me a kind of responsibility that never switches off.|獨自養大孩子，讓我學到一種永遠無法關掉的責任感。
+Becoming a parent taught me a kind of responsibility that never switches off.|成為父母，讓我學到一種永遠無法關掉的責任感。
 Collective problems tempt everyone to assume someone else will act.|集體的問題會讓每個人都以為別人會採取行動。
 Owning a mistake publicly can rebuild more trust than never making one.|公開承認錯誤，可能比從不犯錯重建更多信任。
 I've learned to distinguish between helping someone and carrying them.|我學會分辨幫助一個人和背著一個人走的差別。
@@ -179,7 +179,7 @@ Losing almost everything showed me how little I actually needed.|幾乎失去一
 I realized I'd been living according to a script someone else had written.|我發現自己一直照著別人寫好的劇本在生活。
 A stranger's offhand comment completely changed how I saw my situation.|一個陌生人隨口說的一句話，徹底改變了我看待自己處境的方式。
 Teaching others made me finally understand what I thought I already knew.|教別人讓我終於真正理解了我以為自己已經懂的東西。
-Leaving the church was painful, but it clarified what I truly believe.|離開教會很痛苦，但它讓我更清楚自己真正相信什麼。
+Changing careers was painful, but it clarified what I truly value.|轉換跑道很痛苦，但它讓我更清楚自己真正重視什麼。
 I understood my parents far better once I became a parent myself.|在我自己成為父母之後，我才真正理解了我的父母。
 That painful year ended up giving me a clearer sense of who I am.|那痛苦的一年，最後讓我更清楚自己是誰。`],
 ["評論職場文化",`Hustle culture glorifies exhaustion as if it were a badge of honor.|拚搏文化把精疲力竭美化成一種榮譽勳章。

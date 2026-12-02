@@ -149,7 +149,7 @@ I'm trying to break patterns I don't want to pass on.|我在試著打破那些�
 Family stories are a kind of inheritance too.|家族故事也是一種傳承。
 I want my sons to know where they come from.|我希望我的兒子們知道自己從哪裡來。
 Each generation tries to give the next one what it lacked.|每一代都試著給下一代自己缺少的東西。
-Visiting my father's grave reminds me of everything he gave us.|去看我父親的墳，會讓我想起他給我們的一切。
+Old family photos remind me of everything my grandparents gave us.|舊的家庭照片讓我想起祖父母給我們的一切。
 I hope I'm remembered for how I loved, not what I achieved.|我希望別人記得我是因為我怎麼愛人，而不是我成就了什麼。
 What we pass down shapes the future in ways we'll never see.|我們傳承下去的東西，會以我們永遠看不到的方式塑造未來。`],
 ["描述領導風格",`She leads by asking questions rather than giving orders.|她用提問的方式領導，而不是下命令。

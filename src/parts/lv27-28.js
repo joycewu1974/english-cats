@@ -173,7 +173,7 @@ Thank goodness we had an emergency fund.|還好我們有緊急預備金。
 Honestly, the new place might be even better.|老實說，新的地方可能更好。
 We handled that like pros.|我們處理得像專業人士一樣。`],
 ["討論金錢觀",`I grew up thinking money was something you never talk about.|我從小就覺得錢是一件不能談的事。
-My relationship with money changed completely after my divorce.|離婚之後，我跟金錢的關係完全改變了。
+My relationship with money changed completely after I lost my job.|失業之後，我跟金錢的關係完全改變了。
 Having savings gives me the freedom to say no.|有存款讓我有拒絕的自由。
 I'd rather spend on experiences than on things.|我寧願把錢花在體驗上，而不是東西上。
 Teaching my kids about money is one of my priorities.|教孩子理財是我的優先事項之一。

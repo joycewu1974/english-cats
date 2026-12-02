@@ -10,16 +10,16 @@ I'd suggest we assign a single owner, otherwise this will drift indefinitely.|�
 Let me play devil's advocate for a moment, just to stress-test our reasoning.|讓我暫時唱個反調，只是為了檢驗我們的推理是否站得住腳。
 I suspect we're underestimating how much change management this will require.|我懷疑我們低估了這需要多少變革管理。
 Can we leave this meeting with three concrete next steps rather than a vague consensus?|我們離開這場會議時，可以帶著三個具體的下一步，而不是模糊的共識嗎？`],
-["描述健康歷程",`The treatment was grueling, but I learned to measure progress in very small increments.|治療過程非常煎熬，但我學會用很小的進步來衡量自己的進度。
-There were weeks when simply walking to the corner felt like an accomplishment.|有好幾個禮拜，光是走到街角就感覺像一項成就。
-My oncologist was refreshingly honest without ever taking away my hope.|我的腫瘤科醫生非常坦白，卻從來沒有奪走我的希望。
-I've had to renegotiate my relationship with my own body.|我得重新調整自己跟身體之間的關係。
-Fatigue is the symptom nobody warns you about, and it lingers far longer than expected.|疲勞是沒人會先警告你的症狀，而且它持續的時間比預期長得多。
-I'm learning to pace myself rather than pushing through until I collapse.|我在學著調整步調，而不是硬撐到倒下為止。
-The follow-up scans still make me anxious for days beforehand.|每次追蹤檢查前好幾天，我還是會很焦慮。
-I've become far more selective about how I spend my limited energy.|我對怎麼分配有限的精力變得挑剔多了。
+["陪伴朋友康復",`My friend's treatment was grueling, but she learned to measure progress in tiny steps.|我朋友的治療過程很煎熬，但她學會用很小的進步來衡量進度。
+There were weeks when walking to the corner felt like a real accomplishment for her.|有好幾個禮拜，走到街角對她來說都像一項真正的成就。
+Her doctor was refreshingly honest without ever taking away her hope.|她的醫生非常坦白，卻從來沒有奪走她的希望。
+I learned that showing up quietly matters more than saying the perfect thing.|我學到默默陪伴，比說出完美的話更重要。
+Fatigue lingered far longer than any of us expected.|疲勞持續的時間比我們任何人預期的都長。
+She's learning to pace herself instead of pushing until she collapses.|她在學著調整步調，而不是硬撐到倒下。
+Before each check-up, she gets anxious for days, so I try to keep her company.|每次回診前她都會焦慮好幾天，所以我盡量陪著她。
+I bring meals and stay for a chat, without expecting her to entertain me.|我會帶餐點過去、陪她聊聊，不期待她招呼我。
 People mean well, but some comments land very differently than they intend.|大家都是好意，但有些話聽起來跟他們的本意差很多。
-Being on the other side of treatment feels both triumphant and strangely disorienting.|走過治療的另一端，感覺既像勝利，又有點奇怪的茫然。`],
+Seeing her finish treatment felt both triumphant and strangely emotional.|看到她完成治療，感覺既像勝利，又莫名地讓人激動。`],
 ["深度時事：能源轉型",`The shift away from fossil fuels is happening unevenly across regions.|擺脫化石燃料的轉變在各地區進展不一。
 Grid infrastructure, rather than generation, is now the real bottleneck.|現在真正的瓶頸是電網基礎設施，而不是發電本身。
 Communities that depended on coal are understandably anxious about their future.|依賴煤炭的社區會對未來感到焦慮，是可以理解的。
@@ -50,10 +50,10 @@ The humidity clung to everything, softening the edges of the skyline.|濕氣黏�
 Convenience stores glowed on every corner like little lighthouses.|便利商店在每個街角發亮，像一座座小小的燈塔。
 Somewhere above the street, someone was practicing the piano, badly but earnestly.|街道上方的某處，有人在練鋼琴，彈得不好但很認真。
 It's a city that rewards those willing to wander without a destination.|這是一座會回報那些願意漫無目的閒逛的人的城市。`],
-["討論育兒與放手",`My sons are adults now, and I'm learning to offer advice only when asked.|我的兒子們現在都成年了，我在學著只在他們問的時候才給建議。
+["討論育兒與放手",`My kids are adults now, and I'm learning to offer advice only when asked.|我的孩子們現在都成年了，我在學著只在他們問的時候才給建議。
 Watching them make mistakes I could have prevented is excruciating.|看著他們犯下我本來可以阻止的錯，真的非常煎熬。
 Our relationship has shifted from guidance to something closer to friendship.|我們的關係從指導，轉變成比較接近朋友的關係。
-I raised them largely on my own, so letting go feels especially complicated.|他們大部分是我一個人帶大的，所以放手感覺特別複雜。
+We've always been close, so letting go feels especially complicated.|我們一直很親近，所以放手感覺特別複雜。
 I'm proud of how independent they've become, even when it stings a little.|我為他們變得這麼獨立感到驕傲，就算有時候有點刺痛。
 Supporting my son's business without taking it over requires real restraint.|支持兒子的事業又不去接管它，需要真正的克制。
 They're forging paths I never would have chosen, and that's exactly as it should be.|他們在開闢我永遠不會選的路，而這正是應該的樣子。
@@ -152,15 +152,15 @@ The market has priced in most of the bad news already.|市場已經把大部分�
 It's a delicate situation that calls for discretion rather than speed.|這是個需要謹慎而非求快的微妙情況。
 Momentum shifted the moment our biggest competitor stumbled.|我們最大的競爭對手一失誤，局勢就立刻轉變了。
 For now, the best strategy is patience and careful observation.|目前最好的策略是耐心和仔細觀察。`],
-["談論信仰與意義",`I've stepped away from organized religion, but my faith has become more personal.|我離開了組織化的宗教，但我的信仰變得更個人化了。
-Praying on my own feels more honest than performing devotion in front of others.|自己禱告，比在別人面前表演虔誠感覺更真誠。
-I was hurt by people in the church, not by what I believed.|傷害我的是教會裡的人，而不是我所相信的東西。
-Faith, for me, is now more about gratitude than obligation.|對我來說，信仰現在比較是關於感恩，而不是義務。
-I respect that people find community in congregations, even though I've chosen another path.|我尊重人們在教會中找到群體，即使我選擇了另一條路。
+["討論信仰與意義",`Some people find faith in community, while others practice it quietly on their own.|有些人在群體中找到信仰，有些人則安靜地自己實踐。
+For many, prayer is less about asking for things and more about gratitude.|對很多人來說，禱告比較不是在求東西，而是在感恩。
 There's a difference between spiritual guidance and emotional pressure.|心靈上的引導和情感上的施壓是有差別的。
-My values haven't changed, only the way I practice them.|我的價值觀沒有改變，改變的只是我實踐它們的方式。
-Quiet reflection in the morning has become my form of worship.|早晨安靜的反思，已經成為我的敬拜方式。
-I'm still searching, and I've made peace with not having every answer.|我還在尋找，也已經接受自己不會有所有的答案。
+Religious traditions often carry centuries of wisdom about how to live together.|宗教傳統常常承載著幾世紀以來關於如何共同生活的智慧。
+I respect people's beliefs even when they differ greatly from mine.|就算別人的信仰跟我很不一樣，我也尊重。
+Faith can be a source of strength during the hardest seasons of life.|在人生最艱難的時期，信仰可以是力量的來源。
+Some of my friends describe themselves as spiritual but not religious.|我有些朋友形容自己是有靈性追求，但不屬於任何宗教。
+Quiet reflection in the morning helps me feel grounded.|早晨安靜的反思，讓我覺得很踏實。
+It's healthy to ask questions about what you believe and why.|對自己相信什麼、為什麼相信提出疑問，是健康的。
 Meaning seems to show up most in how we treat one another.|意義似乎最常出現在我們如何對待彼此之中。`],
 ["高明的談判",`Let's start by understanding each other's constraints rather than positions.|我們先了解彼此的限制條件，而不是彼此的立場。
 I'm sensing there's flexibility on timing even if the price is fixed.|我感覺就算價格是固定的，時程上應該還有彈性。
