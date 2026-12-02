@@ -140,7 +140,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       </div>
       <div class="feedback" id="feedback">先按「聽一遍」，再按「換我念」</div>
       <div class="grid2">
-        <button class="btn ghost" id="playbackBtn" disabled>▶️ 聽我的錄音</button>
+        <button class="btn ghost" id="playbackBtn">🎙️ 錄我的聲音</button>
         <button class="btn green" id="nextBtn" disabled>下一句 →</button>
       </div>
     </div>
@@ -311,7 +311,7 @@ function speak(text){
   speechSynthesis.speak(u);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recog = null, mediaRec = null, chunks = [], audioURL = null, listening = false, fallbackMode = false;
+let recog = null, mediaRec = null, chunks = [], audioURL = null, listening = false;
 
 function norm(s){
   return s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g," ")
@@ -329,60 +329,81 @@ function colorWords(target, marks){
   let mi = 0;
   return target.split(/\s+/).map(w => { const n = norm(w).length; const ok = n === 0 || marks.slice(mi, mi+n).every(Boolean); mi += n; return `<span class="${ok?'word-ok':'word-miss'}">${esc(w)}</span>`; }).join(" ");
 }
-function stopAll(){ try{ recog && recog.abort(); }catch(e){} stopRecording(); listening = false; }
+function stopAll(){ try{ recog && recog.abort(); }catch(e){} recog = null; clearTimeout(recogTimer); stopRecording(); listening = false; }
 
+/* 錄音（只給「錄我的聲音」用，和語音辨識分開，避免 iPhone 上麥克風被卡住） */
+let recStream = null;
 async function startRecording(){
   try{
     if(!navigator.mediaDevices || !window.MediaRecorder) return false;
-    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    chunks = []; mediaRec = new MediaRecorder(stream);
+    recStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks = []; mediaRec = new MediaRecorder(recStream);
     mediaRec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
     mediaRec.onstop = () => {
-      stream.getTracks().forEach(t => t.stop());
+      releaseMic();
       if(audioURL) URL.revokeObjectURL(audioURL);
       audioURL = URL.createObjectURL(new Blob(chunks, {type: mediaRec.mimeType || "audio/mp4"}));
-      $("playbackBtn").disabled = false;
+      $("playbackBtn").textContent = "🎙️ 再錄一次";
+      try{ new Audio(audioURL).play(); }catch(e){}
     };
     mediaRec.start(); return true;
-  }catch(e){ return false; }
+  }catch(e){ releaseMic(); return false; }
 }
-function stopRecording(){ try{ if(mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); }catch(e){} }
-
-async function onSpeak(){
-  const item = current();
-  if(listening){ try{ recog && recog.stop(); }catch(e){} stopRecording(); return; }
+function releaseMic(){ try{ recStream && recStream.getTracks().forEach(t => t.stop()); }catch(e){} recStream = null; }
+function stopRecording(){ try{ if(mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); else releaseMic(); }catch(e){ releaseMic(); } }
+async function onRecordBtn(){
+  if(listening){ try{ recog && recog.abort(); }catch(e){} listening = false; }
+  if(mediaRec && mediaRec.state === "recording"){ stopRecording(); setFb("▶️ 正在播放你的錄音，跟原音比一比。", "ok"); return; }
   speechSynthesis.cancel();
-  if(!SR || fallbackMode) return recordOnly();
-  // 同時錄音（給回放用）+ 辨識；若手機不允許同時進行，辨識優先
-  const recOk = await startRecording();
-  recog = new SR(); recog.lang = "en-US"; recog.interimResults = false; recog.maxAlternatives = 3;
+  const ok = await startRecording();
+  if(ok){ $("playbackBtn").innerHTML = '<span class="rec-dot"></span>錄完按我'; setFb("🎙️ 錄音中……念完再按一次就會播放給你聽"); }
+  else setFb("沒辦法使用麥克風，請到手機設定允許瀏覽器使用麥克風。", "bad");
+  $("nextBtn").disabled = false;
+}
+
+/* 語音辨識：每次都建立新的辨識器，開始前先把上一個完全關掉 */
+let recogTimer = null;
+function onSpeak(){
+  const item = current();
+  if(listening){ try{ recog && recog.stop(); }catch(e){} return; }
+  if(mediaRec && mediaRec.state === "recording") stopRecording();
+  speechSynthesis.cancel();
+  if(!SR){ setFb("這個瀏覽器不支援語音辨識，請改用「錄我的聲音」自己比對，念完按下一句。", "bad"); $("nextBtn").disabled = false; return; }
+  try{ recog && recog.abort(); }catch(e){}
+  recog = null;
   listening = true; $("speakBtn").innerHTML = '<span class="rec-dot"></span>念完按我';
   setFb("🎧 正在聽……請念出上面的句子");
-  let got = false;
-  recog.onresult = e => {
-    got = true;
-    let best = {pct:-1}, bestText = "";
-    [...e.results[0]].forEach(a => { const r = score(item.en, a.transcript); if(r.pct > best.pct){ best = r; bestText = a.transcript; } });
-    showResult(item, bestText, best);
-  };
-  recog.onerror = e => {
-    if(e.error === "not-allowed" || e.error === "service-not-allowed"){ fallbackMode = true; setFb("沒有拿到語音辨識權限，改成錄音模式：按「換我念」錄音，再聽回放比對。", "bad"); }
-    else if(e.error === "no-speech") setFb("沒聽到聲音，靠近手機一點再試一次。", "bad");
-    else if(e.error !== "aborted") setFb("辨識出了點問題，可以再試一次，或直接按下一句。", "bad");
-  };
-  recog.onend = () => {
-    listening = false; stopRecording();
-    $("speakBtn").textContent = "🎤 再念一次";
-    if(!got && !$("feedback").classList.contains("bad")) setFb("沒聽清楚，再念一次看看。", "bad");
-    $("nextBtn").disabled = false;
-  };
-  try{ recog.start(); }catch(e){ listening = false; stopRecording(); fallbackMode = true; recordOnly(); }
-}
-async function recordOnly(){
-  if(mediaRec && mediaRec.state === "recording"){ stopRecording(); listening = false; $("speakBtn").textContent = "🎤 再錄一次"; setFb("錄好了！按「聽我的錄音」跟原音比一比，覺得可以就按下一句。", "ok"); $("nextBtn").disabled = false; return; }
-  const ok = await startRecording();
-  if(ok){ listening = true; $("speakBtn").innerHTML = '<span class="rec-dot"></span>念完按我'; setFb("🎙️ 錄音中……念完再按一次"); }
-  else { setFb("這裡沒辦法使用麥克風。大聲跟著念一遍，念完按「下一句」。", "bad"); $("nextBtn").disabled = false; }
+  // 等朗讀完全停下、上一個辨識器釋放麥克風後再開始
+  setTimeout(() => {
+    const r = new SR(); recog = r;
+    r.lang = "en-US"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 3;
+    let got = false;
+    r.onresult = e => {
+      got = true;
+      let best = {pct:-1}, bestText = "";
+      [...e.results[0]].forEach(a => { const sc = score(item.en, a.transcript); if(sc.pct > best.pct){ best = sc; bestText = a.transcript; } });
+      showResult(item, bestText, best);
+    };
+    r.onerror = e => {
+      if(e.error === "not-allowed" || e.error === "service-not-allowed") setFb("沒有拿到麥克風或語音辨識權限：請到「設定 → Safari → 麥克風」改成允許，或先用「錄我的聲音」。", "bad");
+      else if(e.error === "no-speech") setFb("沒聽到聲音，靠近手機一點再按一次「換我念」。", "bad");
+      else if(e.error === "audio-capture") setFb("麥克風被佔用了，關掉其他在用麥克風的 App 再試一次。", "bad");
+      else if(e.error !== "aborted") setFb("辨識沒成功，再按一次「換我念」試試，或直接按下一句。", "bad");
+    };
+    r.onend = () => {
+      clearTimeout(recogTimer);
+      if(recog !== r) return;
+      listening = false; recog = null;
+      $("speakBtn").textContent = "🎤 再念一次";
+      if(!got && !$("feedback").classList.contains("bad")) setFb("沒聽清楚，再按一次「換我念」。", "bad");
+      $("nextBtn").disabled = false;
+    };
+    try{ r.start(); }
+    catch(e){ listening = false; recog = null; $("speakBtn").textContent = "🎤 換我念"; setFb("辨識啟動失敗，再按一次試試。", "bad"); $("nextBtn").disabled = false; return; }
+    // 保險：最多聽 12 秒
+    clearTimeout(recogTimer);
+    recogTimer = setTimeout(() => { try{ r.stop(); }catch(e){} }, 12000);
+  }, 350);
 }
 function showResult(item, heard, r){
   const html = `你念的：<span class="heard">${esc(heard || "（沒聽到）")}</span><br>${colorWords(item.en, r.marks)} <b>${r.pct}%</b>`;
@@ -417,13 +438,13 @@ function renderCard(){
     $("nextBtn").textContent = session.idx === G.items.length-1 ? "完成 🎉" : "下一句 →";
   }
   $("pEn").textContent = it.en; $("pZh").textContent = it.zh;
-  $("nextBtn").disabled = true; $("playbackBtn").disabled = true;
+  $("nextBtn").disabled = true; $("playbackBtn").textContent = "🎙️ 錄我的聲音";
   $("speakBtn").textContent = "🎤 換我念";
   setFb("先按「聽一遍」，再按「換我念」");
   setTimeout(() => speak(it.en), 250);
 }
 function nextCard(){
-  if(listening) stopAll();
+  stopAll();
   if(session.mode === "review"){
     const G = GROUPS[session.g];
     if(session.idx < G.items.length-1){ session.idx++; renderCard(); }
@@ -555,11 +576,11 @@ function render(){
 /* ================= 事件 ================= */
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
 $("startBtn").onclick = startNew;
-$("quitBtn").onclick = () => { if(listening) stopAll(); session = null; show("home"); };
+$("quitBtn").onclick = () => { stopAll(); session = null; show("home"); };
 $("listenBtn").onclick = () => speak(current().en);
 $("speakBtn").onclick = onSpeak;
 $("nextBtn").onclick = nextCard;
-$("playbackBtn").onclick = () => { if(audioURL){ try{ new Audio(audioURL).play(); }catch(e){} } };
+$("playbackBtn").onclick = onRecordBtn;
 document.querySelectorAll(".speed button").forEach(b => b.onclick = () => { S.rate = Number(b.dataset.rate); save(); render(); if(session) speak(current().en); });
 $("reviewList").onclick = e => { const b = e.target.closest("[data-review]"); if(b) startReview(Number(b.dataset.review)); };
 $("exportBtn").onclick = () => { $("backupBox").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("backupBox").select(); };
