@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b2540">
+<title>英文貓咪跟讀</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="英文貓咪">
+<style>
+:root{
+  --bg:#2b2540; --card:#fffaf0; --ink:#2b2540; --soft:#7a7290; --accent:#ff8a5c;
+  --ok:#3fae6a; --bad:#e0564f; --gold:#ffc83d; --line:#e9e1d1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:4px 2px 12px}
+header h1{font-size:20px;margin:0;letter-spacing:1px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:14px;color:#fff;white-space:nowrap}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.muted{color:var(--soft);font-size:14px}
+.big{font-size:30px;font-weight:800}
+.btn{appearance:none;border:0;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;width:100%;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.orange{background:var(--accent)}
+.btn.green{background:var(--ok)}
+.btn.ghost{background:#efe7d6;color:var(--ink);box-shadow:0 4px 0 #d8cdb6}
+.btn.small{padding:9px 12px;font-size:14px;width:auto;border-radius:12px}
+.btn:disabled{opacity:.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.en{font-size:26px;font-weight:800;line-height:1.3;margin:6px 0 8px}
+.zh{font-size:17px;color:var(--soft);margin-bottom:14px}
+.progress{height:10px;background:#efe7d6;border-radius:99px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.feedback{min-height:52px;border-radius:14px;padding:10px 12px;margin:12px 0;font-size:15px;background:#f4eee2}
+.feedback.ok{background:#e2f5e8;color:#21673d}
+.feedback.bad{background:#fbe5e3;color:#8f2b25}
+.heard{font-weight:700}
+.word-ok{color:var(--ok);font-weight:800}
+.word-miss{color:var(--bad);text-decoration:underline;font-weight:800}
+.stars{font-size:22px;letter-spacing:2px;word-break:break-all}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{background:#f4eee2;border-radius:16px;padding:10px 6px;text-align:center;font-size:13px}
+.slot.locked{opacity:.45;filter:grayscale(1)}
+.slot canvas{width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.item{background:#f4eee2;border-radius:14px;padding:8px 4px;text-align:center;font-size:12px}
+.item .ic{font-size:30px;display:block}
+.item.locked{opacity:.35;filter:grayscale(1)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#1f1a30;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#b8b0cc;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 14px;cursor:pointer}
+nav button span{font-size:22px}
+nav button.on{color:#fff}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(20,16,32,.7);display:flex;align-items:center;justify-content:center;z-index:10;padding:20px}
+.modal .card{max-width:400px;width:100%;text-align:center;animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}80%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.modal canvas{width:140px;height:140px;image-rendering:pixelated}
+.list-day{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list-day:last-child{border-bottom:0}
+.speed{display:flex;gap:6px}
+.speed button{border:0;border-radius:10px;padding:6px 10px;background:#efe7d6;font-weight:700;color:var(--ink);cursor:pointer}
+.speed button.on{background:var(--ink);color:#fff}
+textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);padding:10px;font-size:13px;font-family:monospace}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.house{display:flex;justify-content:center;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐾 英文貓咪跟讀</h1>
+    <div class="row">
+      <span class="pill" id="hdrStreak">🔥 0 天</span>
+      <span class="pill" id="hdrStars">⭐ 0</span>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="muted" id="cefrLabel"></div>
+          <div class="big" id="lvLabel">Lv.1</div>
+          <div class="muted" id="themeLabel"></div>
+        </div>
+        <canvas id="homeCat" width="16" height="16" style="width:80px;height:80px;image-rendering:pixelated"></canvas>
+      </div>
+      <div style="margin:14px 0 6px" class="progress"><i id="lvBar" style="width:0%"></i></div>
+      <div class="muted" id="lvText"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:6px">
+        <div style="font-weight:800;font-size:18px" id="todayTitle">今天的目標：10 句</div>
+        <div class="muted" id="todayNum">0 / 10</div>
+      </div>
+      <div class="progress" style="margin-bottom:10px"><i id="todayBar" style="width:0%;background:var(--gold)"></i></div>
+      <div class="muted" style="margin-bottom:14px" id="todayHint">聽一遍 → 換你念一遍 → 下一句。念滿 10 句得一顆小星星 ⭐，想多念就繼續，進度照算。</div>
+      <button class="btn orange" id="startBtn">開始練習</button>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:8px">下一個獎勵</div>
+      <div id="nextRewards" class="muted" style="line-height:1.8"></div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="view-practice" class="hidden">
+    <div class="card">
+      <div class="row between" style="margin-bottom:10px">
+        <button class="btn small ghost" id="quitBtn">← 離開</button>
+        <span class="muted" id="pCount"></span>
+      </div>
+      <div class="progress"><i id="pBar" style="width:10%"></i></div>
+      <div class="muted" style="margin-top:14px" id="pTheme"></div>
+      <div class="en" id="pEn"></div>
+      <div class="zh" id="pZh"></div>
+      <div class="row between" style="margin-bottom:12px">
+        <span class="muted">語速</span>
+        <div class="speed">
+          <button data-rate="0.7">慢</button>
+          <button data-rate="0.9" class="on">中</button>
+          <button data-rate="1.05">正常</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <button class="btn" id="listenBtn">🔊 聽一遍</button>
+        <button class="btn orange" id="speakBtn">🎤 換我念</button>
+      </div>
+      <div class="feedback" id="feedback">先按「聽一遍」，再按「換我念」</div>
+      <div class="grid2">
+        <button class="btn ghost" id="playbackBtn" disabled>▶️ 聽我的錄音</button>
+        <button class="btn green" id="nextBtn" disabled>下一句 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLECTION -->
+  <section id="view-collection" class="hidden">
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">我的小星星</div>
+      <div class="stars" id="starWall"></div>
+      <div class="muted" style="margin-top:6px">每天念滿 10 句得一顆；連續 5 天 → 變成一隻像素貓</div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:10px">貓咪圖鑑 <span class="muted" id="catCount"></span></div>
+      <div class="cats" id="catGrid"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:10px">貓咪用品 <span class="muted">（每累積 10 天得一樣）</span></div>
+      <div class="items" id="itemGrid"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">貓咪的家 <span class="muted">（每念完 500 句解鎖一間）</span></div>
+      <div id="houseArea"></div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="view-review" class="hidden">
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">複習念過的主題</div>
+      <div class="muted" style="margin-bottom:8px">複習不影響進度，想練幾次都可以</div>
+      <div id="reviewList"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">備份進度</div>
+      <div class="muted" style="margin-bottom:8px">進度存在這支手機的瀏覽器裡。換手機或清除資料前，先複製備份碼存起來。</div>
+      <div class="grid2" style="margin-bottom:8px">
+        <button class="btn small ghost" id="exportBtn">產生備份碼</button>
+        <button class="btn small ghost" id="importBtn">還原備份碼</button>
+      </div>
+      <textarea id="backupBox" placeholder="備份碼會出現在這裡；要還原時把備份碼貼進來再按「還原」"></textarea>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-view="home" class="on"><span>🏠</span>今天</button>
+  <button data-view="collection"><span>🐱</span>收集</button>
+  <button data-view="review"><span>📚</span>複習</button>
+</nav>
+
+<div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
+
+<script src="sentences.js"></script>
+<script>
+/* ================= 像素貓（原創設計） ================= */
+const CAT_MAP = [
+"................",
+"..o.........o...",
+".oko.......oko..",
+".okko.....okko..",
+".okkooooooobko..",
+".obbbbbbbbbbbo..",
+".obbpbbbbbbbbo..",
+".obeebbbbbeebo..",
+".obeibbnbbeibo..",
+".obbbbnnnbbbbo..",
+".obbbbbbbbbbbo..",
+"..obbwwwwwbbo.oo",
+"..obbwwwwwbbo.ob",
+"..obbbbbbbbbpobo",
+"..obbobbbobbboo.",
+"...ooooooooooo.."];
+const CATS = [
+ {name:"小黑貓",   b:"#2d2b33", p:"#2d2b33", w:"#3d3a45", e:"#ffd84a", k:"#c95f7a", n:"#c95f7a"},
+ {name:"小花貓",   b:"#f4ead8", p:"#e08a3a", w:"#ffffff", e:"#5aa36a", k:"#2d2b33", n:"#e79aa8"},
+ {name:"小白貓",   b:"#fbfbf7", p:"#fbfbf7", w:"#ffffff", e:"#5b9be8", k:"#f2b3c0", n:"#f2a3b3"},
+ {name:"小橘貓",   b:"#f29a3f", p:"#d9762a", w:"#ffe9cf", e:"#5aa36a", k:"#f6b8a8", n:"#e07a86"},
+ {name:"小灰貓",   b:"#8f95a3", p:"#737988", w:"#c9cdd6", e:"#ffd84a", k:"#e7a3b0", n:"#d98896"},
+ {name:"賓士貓",   b:"#2d2b33", p:"#2d2b33", w:"#ffffff", e:"#7ac36a", k:"#e7a3b0", n:"#e7a3b0"},
+ {name:"暹羅貓",   b:"#efe1c8", p:"#5b4636", w:"#f8efe0", e:"#4b8de8", k:"#5b4636", n:"#5b4636"},
+ {name:"虎斑貓",   b:"#b88a55", p:"#6e4d2c", w:"#e9d3b2", e:"#7ac36a", k:"#e7a3b0", n:"#c9787f"},
+ {name:"奶油貓",   b:"#f4d8a6", p:"#e8bf7c", w:"#fff3dc", e:"#e0a43a", k:"#f2b3c0", n:"#e79aa8"},
+ {name:"藍灰貓",   b:"#6f8aa6", p:"#5b7590", w:"#b7c6d6", e:"#ff9a3c", k:"#c9a3b8", n:"#b98aa0"},
+ {name:"玳瑁貓",   b:"#3a2a22", p:"#c46a2c", w:"#5a4032", e:"#ffd84a", k:"#c46a2c", n:"#c95f7a"},
+ {name:"金吉拉",   b:"#f2f0ea", p:"#d8d3c6", w:"#ffffff", e:"#3fae6a", k:"#f2b3c0", n:"#f2a3b3"}
+];
+function drawCat(canvas, cat, locked){
+  const c = canvas.getContext("2d"); canvas.width = 16; canvas.height = 16;
+  c.clearRect(0,0,16,16);
+  const pal = {o: locked ? "#9a93a8" : "#1f1a24", b: cat.b, p: cat.p, w: cat.w, e: cat.e, i:"#1f1a24", k: cat.k, n: cat.n};
+  CAT_MAP.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    if(ch === ".") return;
+    c.fillStyle = locked ? (ch==="o" ? pal.o : "#cfc8d8") : pal[ch];
+    c.fillRect(x,y,1,1);
+  }));
+}
+const ITEMS = [
+ {ic:"🐟", name:"一包貓飼料"},{ic:"🪣", name:"貓砂"},{ic:"🧺", name:"貓砂盆"},{ic:"🛏️", name:"貓咪的窩"},{ic:"🥣", name:"貓碗"},
+ {ic:"🧶", name:"毛線球"},{ic:"🐭", name:"玩具老鼠"},{ic:"🪶", name:"逗貓棒"},{ic:"🗼", name:"貓跳台"},{ic:"🎀", name:"小項圈"},
+ {ic:"🥫", name:"貓罐頭"},{ic:"🪴", name:"貓草"},{ic:"📦", name:"紙箱"},{ic:"🧸", name:"抱枕"},{ic:"🪮", name:"梳子"}
+];
+const HOUSES = ["溫馨小木屋","海邊小屋","花園洋房","樹屋","城堡"];
+const HOUSE_MAP = [
+"......rr......",
+".....rrrr.....",
+"....rrrrrr....",
+"...rrrrrrrr...",
+"..rrrrrrrrrr..",
+".rrrrrrrrrrrr.",
+"..wwwwwwwwww..",
+"..wwggwwwggw..",
+"..wwggwwwggw..",
+"..wwwwddwwww..",
+"..wwwwddwwww..",
+"..wwwwddwwww.."];
+const HOUSE_PAL = [
+ {r:"#c8553d", w:"#f6e3b4", g:"#8fd3f4", d:"#7a4b2a"},
+ {r:"#3d7cc8", w:"#fdf6ea", g:"#ffe08a", d:"#5a7d9a"},
+ {r:"#d46aa0", w:"#fff0f5", g:"#9be3b3", d:"#8a5a6a"},
+ {r:"#4f8a3d", w:"#c99a62", g:"#fff2a8", d:"#6a4a2a"},
+ {r:"#7b5cc8", w:"#d8d4e4", g:"#ffd84a", d:"#4a3a6a"}];
+function drawHouse(canvas, i){
+  const c = canvas.getContext("2d"); canvas.width = 14; canvas.height = 12;
+  const pal = HOUSE_PAL[i % HOUSE_PAL.length];
+  HOUSE_MAP.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==="."||!pal[ch]) return; c.fillStyle = pal[ch]; c.fillRect(x,y,1,1); }));
+}
+
+/* ================= 句庫攤平 ================= */
+const SENT = [];
+const GROUPS = [];
+LEVEL_DATA.forEach(L => L.groups.forEach(([theme, txt]) => {
+  const g = GROUPS.length, items = [];
+  txt.trim().split("\n").forEach(line => {
+    const [en, zh] = line.split("|");
+    const s = {en: en.trim(), zh: (zh || "").trim(), theme, lv: L.lv, label: L.label, cefr: L.cefr, g};
+    SENT.push(s); items.push(s);
+  });
+  GROUPS.push({theme, lv: L.lv, label: L.label, items});
+}));
+const DAILY = 10;
+
+/* ================= 存檔 ================= */
+const KEY = "english-cats-v2";
+const DEFAULT = {pos: 0, todayDate: null, todayCount: 0, stars: 0, streak: 0, best: 0, lastDate: null, daysDone: 0, cats: 0, items: 0, houses: 0, rate: 0.9};
+let S = load();
+function load(){ try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign({}, DEFAULT, JSON.parse(raw)); }catch(e){} return Object.assign({}, DEFAULT); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function today(){ return ymd(new Date()); }
+function yesterday(){ const d = new Date(); d.setDate(d.getDate()-1); return ymd(d); }
+function liveStreak(){ return (S.lastDate === today() || S.lastDate === yesterday()) ? S.streak : 0; }
+function todayCount(){ return S.todayDate === today() ? S.todayCount : 0; }
+function curLv(){ return SENT[Math.min(S.pos, SENT.length-1)]; }
+
+/* ================= 語音 ================= */
+let voice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
+  voice = vs.find(v => /Samantha|Ava|Allison|Google US English|Jenny|Aria/i.test(v.name)) || vs[0] || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if(!("speechSynthesis" in window)){ setFb("這個瀏覽器不支援朗讀，請改用 Safari 或 Chrome", "bad"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = S.rate; if(voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, mediaRec = null, chunks = [], audioURL = null, listening = false, fallbackMode = false;
+
+function norm(s){
+  return s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g," ")
+    .replace(/\bi'm\b/g,"i am").replace(/\bcan't\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not").replace(/'re\b/g," are").replace(/'ll\b/g," will")
+    .replace(/'ve\b/g," have").replace(/'d\b/g," would").replace(/\blet's\b/g,"let us").replace(/'s\b/g,"").replace(/\bcannot\b/g,"can not")
+    .split(/\s+/).filter(Boolean);
+}
+function score(target, heard){
+  const t = norm(target), pool = norm(heard);
+  const marks = t.map(w => { const i = pool.indexOf(w); if(i >= 0){ pool.splice(i,1); return true; } return false; });
+  return {pct: t.length ? Math.round(marks.filter(Boolean).length / t.length * 100) : 0, marks};
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function colorWords(target, marks){
+  let mi = 0;
+  return target.split(/\s+/).map(w => { const n = norm(w).length; const ok = n === 0 || marks.slice(mi, mi+n).every(Boolean); mi += n; return `<span class="${ok?'word-ok':'word-miss'}">${esc(w)}</span>`; }).join(" ");
+}
+function stopAll(){ try{ recog && recog.abort(); }catch(e){} stopRecording(); listening = false; }
+
+async function startRecording(){
+  try{
+    if(!navigator.mediaDevices || !window.MediaRecorder) return false;
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks = []; mediaRec = new MediaRecorder(stream);
+    mediaRec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+    mediaRec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if(audioURL) URL.revokeObjectURL(audioURL);
+      audioURL = URL.createObjectURL(new Blob(chunks, {type: mediaRec.mimeType || "audio/mp4"}));
+      $("playbackBtn").disabled = false;
+    };
+    mediaRec.start(); return true;
+  }catch(e){ return false; }
+}
+function stopRecording(){ try{ if(mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); }catch(e){} }
+
+async function onSpeak(){
+  const item = current();
+  if(listening){ try{ recog && recog.stop(); }catch(e){} stopRecording(); return; }
+  speechSynthesis.cancel();
+  if(!SR || fallbackMode) return recordOnly();
+  // 同時錄音（給回放用）+ 辨識；若手機不允許同時進行，辨識優先
+  const recOk = await startRecording();
+  recog = new SR(); recog.lang = "en-US"; recog.interimResults = false; recog.maxAlternatives = 3;
+  listening = true; $("speakBtn").innerHTML = '<span class="rec-dot"></span>念完按我';
+  setFb("🎧 正在聽……請念出上面的句子");
+  let got = false;
+  recog.onresult = e => {
+    got = true;
+    let best = {pct:-1}, bestText = "";
+    [...e.results[0]].forEach(a => { const r = score(item.en, a.transcript); if(r.pct > best.pct){ best = r; bestText = a.transcript; } });
+    showResult(item, bestText, best);
+  };
+  recog.onerror = e => {
+    if(e.error === "not-allowed" || e.error === "service-not-allowed"){ fallbackMode = true; setFb("沒有拿到語音辨識權限，改成錄音模式：按「換我念」錄音，再聽回放比對。", "bad"); }
+    else if(e.error === "no-speech") setFb("沒聽到聲音，靠近手機一點再試一次。", "bad");
+    else if(e.error !== "aborted") setFb("辨識出了點問題，可以再試一次，或直接按下一句。", "bad");
+  };
+  recog.onend = () => {
+    listening = false; stopRecording();
+    $("speakBtn").textContent = "🎤 再念一次";
+    if(!got && !$("feedback").classList.contains("bad")) setFb("沒聽清楚，再念一次看看。", "bad");
+    $("nextBtn").disabled = false;
+  };
+  try{ recog.start(); }catch(e){ listening = false; stopRecording(); fallbackMode = true; recordOnly(); }
+}
+async function recordOnly(){
+  if(mediaRec && mediaRec.state === "recording"){ stopRecording(); listening = false; $("speakBtn").textContent = "🎤 再錄一次"; setFb("錄好了！按「聽我的錄音」跟原音比一比，覺得可以就按下一句。", "ok"); $("nextBtn").disabled = false; return; }
+  const ok = await startRecording();
+  if(ok){ listening = true; $("speakBtn").innerHTML = '<span class="rec-dot"></span>念完按我'; setFb("🎙️ 錄音中……念完再按一次"); }
+  else { setFb("這裡沒辦法使用麥克風。大聲跟著念一遍，念完按「下一句」。", "bad"); $("nextBtn").disabled = false; }
+}
+function showResult(item, heard, r){
+  const html = `你念的：<span class="heard">${esc(heard || "（沒聽到）")}</span><br>${colorWords(item.en, r.marks)} <b>${r.pct}%</b>`;
+  setFb((r.pct >= 70 ? "✅ 很棒！" : "再試一次，紅色的字多注意 👉 ") + html, r.pct >= 70 ? "ok" : "bad", true);
+  $("nextBtn").disabled = false;
+}
+
+/* ================= 練習流程 ================= */
+const $ = id => document.getElementById(id);
+let session = null; // {mode:'new'} 或 {mode:'review', g, idx}
+function current(){ return session.mode === "new" ? SENT[S.pos] : GROUPS[session.g].items[session.idx]; }
+function setFb(msg, cls, html){ const f = $("feedback"); f.className = "feedback" + (cls ? " "+cls : ""); if(html) f.innerHTML = msg; else f.textContent = msg; }
+
+function startNew(){
+  if(S.pos >= SENT.length){ popup(endHtml()); return; }
+  session = {mode: "new", count: 0}; show("practice"); renderCard();
+}
+function startReview(g){ session = {mode: "review", g, idx: 0}; show("practice"); renderCard(); }
+function renderCard(){
+  const it = current();
+  if(session.mode === "new"){
+    const tc = todayCount();
+    $("pCount").textContent = tc < DAILY ? `今天 ${tc} / ${DAILY}` : `今天已念 ${tc} 句 💪`;
+    $("pBar").style.width = Math.min(100, (tc % DAILY || (tc ? DAILY : 0)) / DAILY * 100) + "%";
+    $("pTheme").textContent = `Lv.${it.lv} ${it.label}（${it.cefr}）· ${it.theme}`;
+    $("nextBtn").textContent = "下一句 →";
+  } else {
+    const G = GROUPS[session.g];
+    $("pCount").textContent = `複習 ${session.idx+1} / ${G.items.length}`;
+    $("pBar").style.width = ((session.idx+1) / G.items.length * 100) + "%";
+    $("pTheme").textContent = `複習 · Lv.${G.lv} · ${G.theme}`;
+    $("nextBtn").textContent = session.idx === G.items.length-1 ? "完成 🎉" : "下一句 →";
+  }
+  $("pEn").textContent = it.en; $("pZh").textContent = it.zh;
+  $("nextBtn").disabled = true; $("playbackBtn").disabled = true;
+  $("speakBtn").textContent = "🎤 換我念";
+  setFb("先按「聽一遍」，再按「換我念」");
+  setTimeout(() => speak(it.en), 250);
+}
+function nextCard(){
+  if(listening) stopAll();
+  if(session.mode === "review"){
+    const G = GROUPS[session.g];
+    if(session.idx < G.items.length-1){ session.idx++; renderCard(); }
+    else { session = null; show("home"); popup(`<div style="font-size:48px">👏</div><h2>複習完成！</h2><p class="muted">多念一次，記得更牢。</p>`); }
+    return;
+  }
+  // 新句子：前進一句
+  const t = today();
+  if(S.todayDate !== t){ S.todayDate = t; S.todayCount = 0; }
+  S.todayCount += 1; S.pos += 1; session.count += 1;
+  const rewards = [];
+  if(S.todayCount === DAILY && S.lastDate !== t) rewards.push(...dayRewards(t));
+  if(S.pos % 100 === 0 && S.pos < SENT.length){
+    const n = SENT[S.pos];
+    rewards.push(`<div style="font-size:56px">🆙</div><h2>升級！Lv.${n.lv}</h2><p style="font-weight:800">${esc(n.label)}（${esc(n.cefr)}）</p><p class="muted">已經念完 ${S.pos} 句，接下來句子會再難一點。</p>`);
+  }
+  if(S.pos % 500 === 0){
+    S.houses += 1; pendingHouse = S.houses - 1;
+    rewards.push(`<h2>🏡 念完 ${S.pos} 句！</h2><canvas id="mHouse"></canvas><p style="font-size:20px;font-weight:800">解鎖貓咪的家：${HOUSES[(S.houses-1) % HOUSES.length]}</p>`);
+  }
+  save();
+  if(S.pos >= SENT.length){ session = null; show("home"); queue = rewards.concat([endHtml()]); nextPopup(); return; }
+  if(rewards.length || session.count % DAILY === 0){
+    const tc = S.todayCount;
+    rewards.push(`<div style="font-size:48px">${tc >= DAILY ? "💪" : "🙂"}</div><h2>${tc >= DAILY ? `今天已經念了 ${tc} 句！` : `今天念了 ${tc} 句`}</h2><p class="muted">${tc >= DAILY ? "還想練就繼續，多念的都會算進進度。" : `再 ${DAILY - tc} 句就拿到今天的星星。`}</p>
+      <div class="grid2" style="margin-top:10px"><button class="btn ghost" onclick="endSession()">休息一下</button><button class="btn orange" onclick="closeModal();renderCard()">繼續練 →</button></div>`);
+    queue = rewards; nextPopup(true); return;
+  }
+  renderCard();
+}
+function endSession(){ closeModal(); session = null; show("home"); }
+function closeModal(){ $("modal").classList.add("hidden"); }
+function dayRewards(t){
+  const out = [];
+  S.streak = (S.lastDate === yesterday()) ? S.streak + 1 : 1;
+  S.lastDate = t; S.daysDone += 1; S.stars += 1; S.best = Math.max(S.best, S.streak);
+  out.push(`<div style="font-size:54px">⭐</div><h2>今天的 10 句完成，得到一顆小星星！</h2><p class="muted">連續 ${S.streak} 天 · 累積 ${S.daysDone} 天</p>`);
+  if(S.streak % 5 === 0){
+    const cat = CATS[S.cats % CATS.length]; S.cats += 1; pendingCat = cat;
+    out.push(`<h2>✨ 5 顆星星變成了貓咪！</h2><canvas id="mCat"></canvas><p style="font-size:20px;font-weight:800">${cat.name}</p><p class="muted">連續 ${S.streak} 天，太厲害了</p>`);
+  }
+  if(S.daysDone % 10 === 0){
+    const it = ITEMS[S.items % ITEMS.length]; S.items += 1;
+    out.push(`<div style="font-size:64px">${it.ic}</div><h2>獲得 ${it.name}！</h2><p class="muted">累積滿 ${S.daysDone} 天的獎勵</p>`);
+  }
+  return out;
+}
+function endHtml(){
+  return `<div style="font-size:52px">📚</div><h2>目前的句子全部念完了！</h2><p class="muted">你已經念到 Lv.${LEVEL_DATA[LEVEL_DATA.length-1].lv}。跟 Claude 說「幫我加下一批英文句子」，就會補上更難的等級。現在可以先去「複習」頁加強。</p>`;
+}
+let queue = [], pendingCat = null, pendingHouse = null;
+function nextPopup(lastHasButtons){
+  if(!queue.length){ closeModal(); if(session && session.mode === "new") renderCard(); return; }
+  const html = queue.shift();
+  const isLast = !queue.length;
+  const custom = isLast && lastHasButtons;
+  $("modalBody").innerHTML = html + (custom ? "" : `<button class="btn orange" style="margin-top:10px" id="popNext">${queue.length ? "還有 →" : "太好了！"}</button>`);
+  $("modal").classList.remove("hidden");
+  const b = document.getElementById("popNext"); if(b) b.onclick = () => nextPopup(lastHasButtons);
+  const mc = document.getElementById("mCat"); if(mc && pendingCat) drawCat(mc, pendingCat);
+  const mh = document.getElementById("mHouse"); if(mh && pendingHouse !== null) drawHouse(mh, pendingHouse);
+}
+function popup(html){
+  $("modalBody").innerHTML = html + `<button class="btn orange" style="margin-top:10px" onclick="closeModal()">好</button>`;
+  $("modal").classList.remove("hidden");
+}
+
+/* ================= 畫面 ================= */
+function show(v){
+  ["home","practice","collection","review"].forEach(x => $("view-"+x).classList.toggle("hidden", x !== v));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  document.querySelector("nav").classList.toggle("hidden", v === "practice");
+  if(v !== "practice"){ try{ speechSynthesis.cancel(); }catch(e){} render(); }
+  window.scrollTo(0,0);
+}
+function render(){
+  const st = liveStreak(), tc = todayCount(), c = curLv();
+  $("hdrStreak").textContent = "🔥 " + st + " 天"; $("hdrStars").textContent = "⭐ " + S.stars;
+  $("cefrLabel").textContent = `${c.label} · 約 CEFR ${c.cefr}`;
+  $("lvLabel").textContent = `Lv.${c.lv}`;
+  $("themeLabel").textContent = S.pos >= SENT.length ? "目前句庫已全部念完" : "現在的主題：" + c.theme;
+  const inLv = S.pos >= SENT.length ? 100 : S.pos % 100;
+  $("lvBar").style.width = inLv + "%";
+  $("lvText").textContent = `這一級 ${inLv} / 100 句 · 總共念了 ${S.pos} 句`;
+  $("todayNum").textContent = tc >= DAILY ? `${tc} 句 ✓` : `${tc} / ${DAILY}`;
+  $("todayBar").style.width = Math.min(100, tc / DAILY * 100) + "%";
+  $("todayTitle").textContent = tc >= DAILY ? "今天的目標完成了 🌟" : "今天的目標：10 句";
+  $("startBtn").textContent = tc >= DAILY ? "再多練幾句（進度照算）" : tc ? "繼續今天的練習" : "開始今天的練習";
+  drawCat($("homeCat"), S.cats ? CATS[(S.cats-1) % CATS.length] : CATS[0], !S.cats);
+  const toCat = 5 - (st % 5), toItem = 10 - (S.daysDone % 10), toLv = 100 - (S.pos % 100), toHouse = 500 - (S.pos % 500);
+  $("nextRewards").innerHTML =
+    `🆙 再 <b>${toLv}</b> 句 → 升到下一級<br>` +
+    `🐱 再連續 <b>${toCat}</b> 天 → ${CATS[S.cats % CATS.length].name}<br>` +
+    `${ITEMS[S.items % ITEMS.length].ic} 再 <b>${toItem}</b> 天 → ${ITEMS[S.items % ITEMS.length].name}<br>` +
+    `🏡 再 <b>${toHouse}</b> 句 → 解鎖一間貓咪的家` +
+    (S.best ? `<br><span class="muted">最長連續紀錄：${S.best} 天</span>` : "");
+  $("starWall").textContent = S.stars ? "⭐".repeat(Math.min(S.stars, 200)) + (S.stars > 200 ? " …" : "") : "還沒有星星，今天就拿第一顆吧！";
+  $("catCount").textContent = `（已收集 ${S.cats} 隻）`;
+  const cg = $("catGrid"); cg.innerHTML = "";
+  CATS.forEach((cat, i) => {
+    const owned = Math.floor(S.cats / CATS.length) + (i < S.cats % CATS.length ? 1 : 0);
+    const d = document.createElement("div"); d.className = "slot" + (owned ? "" : " locked");
+    const cv = document.createElement("canvas"); drawCat(cv, cat, !owned);
+    d.appendChild(cv); d.insertAdjacentHTML("beforeend", owned ? `${cat.name}${owned > 1 ? " ×"+owned : ""}` : "？？？");
+    cg.appendChild(d);
+  });
+  const ig = $("itemGrid"); ig.innerHTML = "";
+  ITEMS.forEach((it, i) => {
+    const owned = Math.floor(S.items / ITEMS.length) + (i < S.items % ITEMS.length ? 1 : 0);
+    ig.insertAdjacentHTML("beforeend", `<div class="item${owned ? "" : " locked"}"><span class="ic">${it.ic}</span>${owned ? it.name + (owned>1?" ×"+owned:"") : "？？？"}</div>`);
+  });
+  const ha = $("houseArea"); ha.innerHTML = "";
+  if(!S.houses) ha.innerHTML = `<div class="muted">念完 500 句就能幫貓咪們蓋第一個家 🏡</div>`;
+  else for(let i = 0; i < S.houses; i++){
+    const d = document.createElement("div"); d.className = "house"; d.style.flexDirection = "column"; d.style.alignItems = "center";
+    const cv = document.createElement("canvas"); cv.style.width = "112px"; cv.style.height = "96px"; cv.style.imageRendering = "pixelated"; drawHouse(cv, i);
+    d.appendChild(cv); d.insertAdjacentHTML("beforeend", `<div style="font-weight:700">${HOUSES[i % HOUSES.length]}</div>`); ha.appendChild(d);
+  }
+  const rl = $("reviewList"); rl.innerHTML = "";
+  const doneGroups = GROUPS.filter((G, i) => (i + 1) * 10 <= S.pos);
+  if(!doneGroups.length) rl.innerHTML = `<div class="muted">念完第一個主題（10 句）後，這裡就會出現可以複習的句子。</div>`;
+  for(let i = doneGroups.length - 1; i >= 0; i--){
+    const G = doneGroups[i], gi = GROUPS.indexOf(G);
+    rl.insertAdjacentHTML("beforeend", `<div class="list-day"><div><b>${esc(G.theme)}</b><div class="muted">Lv.${G.lv} ${esc(G.label)}</div></div><button class="btn small ghost" data-review="${gi}">複習</button></div>`);
+  }
+  document.querySelectorAll(".speed button").forEach(b => b.classList.toggle("on", Number(b.dataset.rate) === S.rate));
+}
+
+/* ================= 事件 ================= */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
+$("startBtn").onclick = startNew;
+$("quitBtn").onclick = () => { if(listening) stopAll(); session = null; show("home"); };
+$("listenBtn").onclick = () => speak(current().en);
+$("speakBtn").onclick = onSpeak;
+$("nextBtn").onclick = nextCard;
+$("playbackBtn").onclick = () => { if(audioURL){ try{ new Audio(audioURL).play(); }catch(e){} } };
+document.querySelectorAll(".speed button").forEach(b => b.onclick = () => { S.rate = Number(b.dataset.rate); save(); render(); if(session) speak(current().en); });
+$("reviewList").onclick = e => { const b = e.target.closest("[data-review]"); if(b) startReview(Number(b.dataset.review)); };
+$("exportBtn").onclick = () => { $("backupBox").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("backupBox").select(); };
+$("importBtn").onclick = () => {
+  try{ const d = JSON.parse(decodeURIComponent(escape(atob($("backupBox").value.trim())))); if(typeof d.pos !== "number") throw 0; S = Object.assign({}, DEFAULT, d); save(); render(); popup(`<h2>✅ 已還原</h2><p class="muted">總共念了 ${S.pos} 句、${S.cats} 隻貓</p>`); }
+  catch(e){ popup(`<h2>備份碼不正確</h2><p class="muted">請確認整段都有貼上。</p>`); }
+};
+render();
+</script>
+</body>
+</html>
