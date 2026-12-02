@@ -34,7 +34,7 @@ At least I'm here now, right?|至少我現在到了，對吧？`],
 I've been using this app for a month, and it's a game changer.|我用這個 App 一個月了，它真的完全改變了遊戲規則。
 It's a little pricey, but it's totally worth it.|它有點貴，但完全值得。
 I wouldn't have bought it if I hadn't read the reviews.|如果沒看評價我不會買。
-Trust me, you won't regret it.|相信我，你不會後悔的。
+Honestly, I use it every single day now.|老實說，我現在每天都在用。
 I bought one for my mom too, and she loves it.|我也買了一個給我媽，她超愛的。
 It's not perfect, but it's the best one I've found.|它不完美，但這是我找到最好的。
 I'll send you the link.|我把連結傳給你。
