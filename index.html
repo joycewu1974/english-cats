@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b2540">
+<title>英文貓咪跟讀</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="英文貓咪">
+<style>
+:root{
+  --bg:#2b2540; --card:#fffaf0; --ink:#2b2540; --soft:#7a7290; --accent:#ff8a5c;
+  --ok:#3fae6a; --bad:#e0564f; --gold:#ffc83d; --line:#e9e1d1;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;color:#fff;padding:4px 2px 12px}
+header h1{font-size:20px;margin:0;letter-spacing:1px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:14px;color:#fff;white-space:nowrap}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.muted{color:var(--soft);font-size:14px}
+.big{font-size:30px;font-weight:800}
+.btn{appearance:none;border:0;border-radius:16px;padding:14px 16px;font-size:17px;font-weight:700;cursor:pointer;background:var(--ink);color:#fff;width:100%;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .05s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.orange{background:var(--accent)}
+.btn.green{background:var(--ok)}
+.btn.ghost{background:#efe7d6;color:var(--ink);box-shadow:0 4px 0 #d8cdb6}
+.btn.small{padding:9px 12px;font-size:14px;width:auto;border-radius:12px}
+.btn:disabled{opacity:.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.en{font-size:26px;font-weight:800;line-height:1.3;margin:6px 0 8px}
+.zh{font-size:17px;color:var(--soft);margin-bottom:14px}
+.progress{height:10px;background:#efe7d6;border-radius:99px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.feedback{min-height:52px;border-radius:14px;padding:10px 12px;margin:12px 0;font-size:15px;background:#f4eee2}
+.feedback.ok{background:#e2f5e8;color:#21673d}
+.feedback.bad{background:#fbe5e3;color:#8f2b25}
+.heard{font-weight:700}
+.word-ok{color:var(--ok);font-weight:800}
+.word-miss{color:var(--bad);text-decoration:underline;font-weight:800}
+.stars{font-size:22px;letter-spacing:2px;word-break:break-all}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{background:#f4eee2;border-radius:16px;padding:10px 6px;text-align:center;font-size:13px}
+.slot.locked{opacity:.45;filter:grayscale(1)}
+.slot canvas{width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto 4px}
+.items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.item{background:#f4eee2;border-radius:14px;padding:8px 4px;text-align:center;font-size:12px}
+.item .ic{font-size:30px;display:block}
+.item.locked{opacity:.35;filter:grayscale(1)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#1f1a30;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#b8b0cc;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 14px;cursor:pointer}
+nav button span{font-size:22px}
+nav button.on{color:#fff}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(20,16,32,.7);display:flex;align-items:center;justify-content:center;z-index:10;padding:20px}
+.modal .card{max-width:400px;width:100%;text-align:center;animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}80%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.modal canvas{width:140px;height:140px;image-rendering:pixelated}
+.list-day{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list-day:last-child{border-bottom:0}
+.speed{display:flex;gap:6px}
+.speed button{border:0;border-radius:10px;padding:6px 10px;background:#efe7d6;font-weight:700;color:var(--ink);cursor:pointer}
+.speed button.on{background:var(--ink);color:#fff}
+textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);padding:10px;font-size:13px;font-family:monospace}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);margin-right:6px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.house{display:flex;justify-content:center;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🐾 英文貓咪跟讀</h1>
+    <div class="row">
+      <span class="pill" id="hdrStreak">🔥 0 天</span>
+      <span class="pill" id="hdrStars">⭐ 0</span>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="muted" id="cefrLabel"></div>
+          <div class="big" id="lvLabel">Lv.1</div>
+          <div class="muted" id="themeLabel"></div>
+        </div>
+        <canvas id="homeCat" width="16" height="16" style="width:80px;height:80px;image-rendering:pixelated"></canvas>
+      </div>
+      <div style="margin:14px 0 6px" class="progress"><i id="lvBar" style="width:0%"></i></div>
+      <div class="muted" id="lvText"></div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:6px">
+        <div style="font-weight:800;font-size:18px" id="todayTitle">今天的目標：10 句</div>
+        <div class="muted" id="todayNum">0 / 10</div>
+      </div>
+      <div class="progress" style="margin-bottom:10px"><i id="todayBar" style="width:0%;background:var(--gold)"></i></div>
+      <div class="muted" style="margin-bottom:14px" id="todayHint">聽一遍 → 換你念一遍 → 下一句。念滿 10 句得一顆小星星 ⭐，想多念就繼續，進度照算。</div>
+      <button class="btn orange" id="startBtn">開始練習</button>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:8px">下一個獎勵</div>
+      <div id="nextRewards" class="muted" style="line-height:1.8"></div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section id="view-practice" class="hidden">
+    <div class="card">
+      <div class="row between" style="margin-bottom:10px">
+        <button class="btn small ghost" id="quitBtn">← 離開</button>
+        <span class="muted" id="pCount"></span>
+      </div>
+      <div class="progress"><i id="pBar" style="width:10%"></i></div>
+      <div class="muted" style="margin-top:14px" id="pTheme"></div>
+      <div class="en" id="pEn"></div>
+      <div class="zh" id="pZh"></div>
+      <div class="row between" style="margin-bottom:12px">
+        <span class="muted">語速</span>
+        <div class="speed">
+          <button data-rate="0.7">慢</button>
+          <button data-rate="0.9" class="on">中</button>
+          <button data-rate="1.05">正常</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <button class="btn" id="listenBtn">🔊 聽一遍</button>
+        <button class="btn orange" id="speakBtn">🎤 換我念</button>
+      </div>
+      <div class="feedback" id="feedback">先按「聽一遍」，再按「換我念」</div>
+      <div class="grid2">
+        <button class="btn ghost" id="playbackBtn">🎙️ 錄我的聲音</button>
+        <button class="btn green" id="nextBtn" disabled>下一句 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLECTION -->
+  <section id="view-collection" class="hidden">
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">我的小星星</div>
+      <div class="stars" id="starWall"></div>
+      <div class="muted" style="margin-top:6px">每天念滿 10 句得一顆；連續 5 天 → 變成一隻像素貓</div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:10px">貓咪圖鑑 <span class="muted" id="catCount"></span></div>
+      <div class="cats" id="catGrid"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:10px">貓咪用品 <span class="muted">（每累積 10 天得一樣）</span></div>
+      <div class="items" id="itemGrid"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">貓咪的家 <span class="muted">（每念完 500 句解鎖一間）</span></div>
+      <div id="houseArea"></div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="view-review" class="hidden">
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">複習念過的主題</div>
+      <div class="muted" style="margin-bottom:8px">複習不影響進度，想練幾次都可以</div>
+      <div id="reviewList"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">備份進度</div>
+      <div class="muted" style="margin-bottom:8px">進度存在這支手機的瀏覽器裡。換手機或清除資料前，先複製備份碼存起來。</div>
+      <div class="grid2" style="margin-bottom:8px">
+        <button class="btn small ghost" id="exportBtn">產生備份碼</button>
+        <button class="btn small ghost" id="importBtn">還原備份碼</button>
+      </div>
+      <textarea id="backupBox" placeholder="備份碼會出現在這裡；要還原時把備份碼貼進來再按「還原」"></textarea>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button data-view="home" class="on"><span>🏠</span>今天</button>
+  <button data-view="collection"><span>🐱</span>收集</button>
+  <button data-view="review"><span>📚</span>複習</button>
+</nav>
+
+<div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
+
+<script>
+/* 英文貓咪跟讀：句庫。每個等級 100 句（10 個主題 × 10 句），難度逐級往上。
+   想加新等級，就在 LEVEL_DATA 後面接著加。 */
+const LEVEL_DATA = [
+{lv:1, label:"中級 ①", cefr:"B1", groups:[
+["聊近況",`So, how have you been?|所以，你最近過得怎麼樣？
+I've been crazy busy with work.|我工作忙到快瘋了。
+What's going on with you these days?|你最近怎麼樣？
+Not much, just trying to survive the week.|沒什麼，只是努力撐過這週。
+I haven't seen you in forever!|我好久沒見到你了！
+You look great. Did you do something different?|你看起來氣色很好，有做什麼改變嗎？
+I finally got some sleep last night.|我昨晚終於睡了個好覺。
+Things have been kind of weird lately.|最近事情有點怪怪的。
+I'm doing okay, I guess.|我應該還好吧。
+Tell me everything!|全部都告訴我！`],
+["咖啡廳閒聊",`Do you want to grab a coffee?|要不要去喝杯咖啡？
+I'll save us a seat on the couch.|我去沙發幫我們佔位子。
+This coffee is way too strong.|這咖啡也太濃了。
+Can I get another one of these?|可以再給我一杯這個嗎？
+I come here almost every day.|我幾乎每天都來這裡。
+Is it just me, or is it really loud in here?|是我的錯覺嗎，還是這裡真的很吵？
+Let's sit by the window.|我們坐窗邊吧。
+I'm going to need a lot more coffee today.|我今天需要更多咖啡。
+They know my order by heart.|他們都記得我點什麼了。
+Do you mind if I join you?|你介意我坐過來嗎？`],
+["室友生活",`Who ate my sandwich?|誰吃了我的三明治？
+Can you please do the dishes tonight?|你今晚可以洗碗嗎？
+You left the door unlocked again.|你又沒鎖門了。
+We need to talk about the bathroom.|我們得談談浴室的事。
+It's your turn to buy toilet paper.|輪到你買衛生紙了。
+Please knock before you come in.|進來前請先敲門。
+I'm having some friends over tonight.|我今晚有幾個朋友要來。
+Can you keep it down? I'm trying to sleep.|你可以小聲一點嗎？我在睡覺。
+Did you take my phone charger again?|你又拿我的充電器了嗎？
+I love living with you, but this is too much.|我很喜歡跟你住，但這也太誇張了。`],
+["約朋友",`Do you want to hang out later?|晚點要不要出來？
+What are you doing tonight?|你今晚要做什麼？
+Let's meet at the usual place.|老地方見。
+I'll be there in, like, twenty minutes.|我大概二十分鐘後到。
+Text me when you get there.|到了傳訊息給我。
+I can't tonight, but how about tomorrow?|今晚不行，明天好嗎？
+Everyone's coming, you have to come!|大家都會來，你一定要來！
+Sorry, I totally forgot about our plans.|抱歉，我完全忘了我們的約。
+Can I bring someone with me?|我可以帶一個人去嗎？
+Wait for me, I'm almost there!|等我，我快到了！`],
+["工作抱怨",`My boss is driving me crazy.|我老闆快把我逼瘋了。
+I can't believe I have to work this weekend.|真不敢相信我這週末要上班。
+I've been in meetings all day.|我一整天都在開會。
+I really need a vacation.|我真的需要放個假。
+I don't get paid enough for this.|我的薪水不值得做這個。
+He took credit for my idea!|他把我的點子當成他的功勞！
+I'm thinking about quitting.|我在考慮辭職。
+At least it's Friday.|至少今天是星期五。
+I hate Mondays.|我討厭星期一。
+I just want to go home and sleep.|我只想回家睡覺。`],
+["感情八卦",`Are you guys dating now?|你們現在在交往嗎？
+I think he likes you.|我覺得他喜歡你。
+She keeps texting me.|她一直傳訊息給我。
+Did he ask you out?|他有約你出去嗎？
+We went out last night.|我們昨晚出去約會了。
+It's not a big deal, we're just friends.|沒什麼啦，我們只是朋友。
+I can't stop thinking about her.|我一直想著她。
+So, how was the date?|所以，約會怎麼樣？
+I don't want to get hurt again.|我不想再受傷了。
+You two would be so cute together!|你們兩個在一起一定超可愛！`],
+["安慰朋友",`Hey, are you okay?|嘿，你還好嗎？
+What happened? You can tell me.|發生什麼事了？你可以跟我說。
+I'm so sorry. That's awful.|我很遺憾，那真的很糟。
+It's going to be fine, I promise.|會沒事的，我保證。
+Come here, you need a hug.|過來，你需要一個擁抱。
+You don't have to talk about it.|你不想說也沒關係。
+I'm always here if you need me.|你需要的話我一直都在。
+It's not your fault at all.|那完全不是你的錯。
+Let's get some ice cream.|我們去吃冰淇淋吧。
+Things will get better, you'll see.|事情會變好的，你等著看。`],
+["逛街購物",`I need a new dress for the wedding.|我需要一件參加婚禮的新洋裝。
+Does this look okay on me?|我穿這樣好看嗎？
+Be honest. Is it too much?|老實說，會不會太誇張？
+I can't afford this, but I want it.|我買不起，但我好想要。
+It was on sale, so I had to buy it.|它在打折，所以我一定要買。
+Let's check out one more store.|我們再逛一家店。
+I think I need a bigger size.|我想我需要大一號。
+I'm just going to try it on.|我先試穿看看。
+Do you think I should return it?|你覺得我應該退貨嗎？
+I bought way too much stuff today.|我今天買太多東西了。`],
+["點餐吃飯",`What are you getting?|你要點什麼？
+Everything looks so good.|每樣看起來都好好吃。
+I think I'll go with the pasta.|我想我點義大利麵。
+Can we get a few more minutes?|可以再給我們幾分鐘嗎？
+Excuse me, this isn't what I ordered.|不好意思，這不是我點的。
+Do you want to share a dessert?|要不要一起分一份甜點？
+I'm so full, I can't eat another bite.|我好飽，一口都吃不下了。
+Can I get this to go?|這個可以打包嗎？
+This place is way better than I expected.|這家店比我想像的好太多了。
+Let's leave a good tip.|我們多給一點小費吧。`],
+["週末計畫",`Do you have any big plans this weekend?|你這週末有什麼大計畫嗎？
+I'm just going to stay home and relax.|我只想待在家放鬆。
+Let's do something fun on Saturday.|我們星期六做點好玩的事吧。
+I'm thinking about going to the beach.|我在考慮去海邊。
+There's a new movie I want to see.|有一部新電影我想看。
+I promised my mom I'd visit.|我答應我媽要去看她。
+I might sleep in until noon.|我可能會睡到中午。
+Want to come over and watch something?|要不要來我家看點東西？
+I didn't do anything all weekend.|我整個週末什麼都沒做。
+The weekend went by way too fast.|週末過得太快了。`]
+]},
+{lv:2, label:"中級 ②", cefr:"B1", groups:[
+["吐槽開玩笑",`Oh, that's real mature.|喔，真是成熟呢。（反諷）
+You did not just say that.|你剛剛不是真的那樣說吧。
+Nice try, but I'm not buying it.|想得美，我才不信。
+Are you kidding me right now?|你現在是在開玩笑嗎？
+Okay, that was actually pretty funny.|好吧，那其實滿好笑的。
+You're such a dork.|你真是個怪咖。
+I can't believe you fell for that!|真不敢相信你上當了！
+Don't look at me like that.|不要那樣看我。
+That's the worst joke I've ever heard.|那是我聽過最爛的笑話。
+I'm never going to let you forget this.|我會讓你永遠記得這件事。`],
+["道歉和好",`I'm really sorry about what I said.|我真的很抱歉我說了那些話。
+I was being a jerk.|我剛剛很混蛋。
+Can you ever forgive me?|你能原諒我嗎？
+I shouldn't have yelled at you.|我不該對你大吼的。
+I didn't mean to hurt your feelings.|我不是故意傷害你的感受。
+Let me make it up to you.|讓我補償你。
+Are we good now?|我們現在沒事了吧？
+I hate it when we fight.|我討厭我們吵架。
+Okay, apology accepted.|好，我接受你的道歉。
+Let's just forget it ever happened.|就當這件事沒發生過吧。`],
+["給建議",`If I were you, I'd just tell her.|如果我是你，我會直接告訴她。
+You should really talk to him about it.|你真的應該跟他談談這件事。
+Maybe you're overthinking this.|也許你想太多了。
+Just be yourself.|做你自己就好。
+I don't think that's a good idea.|我不覺得那是個好主意。
+Why don't you sleep on it?|你何不睡一覺再決定？
+You have nothing to lose.|你沒什麼好損失的。
+Trust me, you'll feel better.|相信我，你會感覺好一點。
+Don't let him treat you like that.|不要讓他那樣對你。
+Go for it!|放手去做吧！`],
+["驚訝反應",`Wait, are you serious?|等等，你是認真的嗎？
+Shut up! No way!|閉嘴！不會吧！
+How did I not know about this?|我怎麼會不知道這件事？
+Since when do you two talk?|你們兩個什麼時候開始講話的？
+I did not see that coming.|我完全沒料到。
+You have got to be kidding me.|你一定是在開玩笑。
+That's the craziest thing I've ever heard.|那是我聽過最瘋狂的事。
+Oh my gosh, you're getting married?|天啊，你要結婚了？
+Why didn't anyone tell me?|為什麼沒人跟我說？
+Okay, I need to sit down.|好，我需要坐下來。`],
+["第一次約會",`I'm so nervous about tonight.|我對今晚好緊張。
+What should I wear?|我應該穿什麼？
+You look amazing, by the way.|對了，你看起來美極了。
+So, tell me about yourself.|那麼，跟我說說你自己吧。
+I had a really great time tonight.|我今晚真的很開心。
+Can I call you sometime?|我可以找時間打給你嗎？
+I don't usually do this.|我通常不會這樣。
+There was an awkward silence.|出現了一陣尷尬的沉默。
+I think there was a spark.|我覺得有來電。
+He never called me back.|他再也沒回我電話。`],
+["面試找工作",`I have a job interview tomorrow.|我明天有個工作面試。
+I'm really excited about this position.|我對這個職位很期待。
+Could you tell me more about the team?|可以多說一點關於團隊的事嗎？
+I think I'd be a great fit.|我覺得我會很適合。
+I've worked in this field for five years.|我在這個領域工作五年了。
+When can I expect to hear back?|我大概什麼時候會收到回覆？
+I think the interview went really well.|我覺得面試很順利。
+They offered me the job!|他們錄取我了！
+I didn't get it.|我沒被錄取。
+Something better will come along.|會有更好的機會的。`],
+["家人相處",`My mom calls me every single day.|我媽每天都打電話給我。
+My parents are coming to visit.|我爸媽要來看我。
+We're having a family dinner on Sunday.|我們星期天要吃家庭聚餐。
+My brother and I fight all the time.|我跟我哥一天到晚吵架。
+She always takes my side.|她總是站在我這邊。
+I don't want to disappoint them.|我不想讓他們失望。
+They just don't understand me.|他們就是不了解我。
+I miss my family a lot.|我很想念我的家人。
+He's really protective of me.|他很保護我。
+Family can be complicated.|家人有時候很複雜。`],
+["租屋搬家",`I'm looking for a new apartment.|我在找新公寓。
+The rent here is way too high.|這裡的房租太高了。
+Can you help me move this weekend?|你這週末可以幫我搬家嗎？
+I'll buy you pizza and beer.|我請你吃披薩喝啤酒。
+Watch out, that box is heavy.|小心，那箱很重。
+The landlord still hasn't fixed the heat.|房東還沒修好暖氣。
+I love the view from this place.|我好喜歡這裡的景色。
+It's small, but it's home.|雖然小，但這就是家。
+I'm going to miss this apartment.|我會想念這間公寓的。
+Welcome to my new place!|歡迎來到我的新家！`],
+["出國旅行",`I've always wanted to go to London.|我一直很想去倫敦。
+We're flying out next Friday.|我們下週五出發。
+Did you remember your passport?|你有記得帶護照嗎？
+I'm so jet-lagged right now.|我現在時差超嚴重。
+Let's get lost and explore the city.|我們隨便走走探索這個城市吧。
+Can you take a picture of us?|可以幫我們拍張照嗎？
+I don't speak the language at all.|我完全不會說當地語言。
+The food here is incredible.|這裡的食物好得不可思議。
+I wish we could stay longer.|真希望我們可以待久一點。
+I need a vacation from my vacation.|度假完我需要再休個假。`],
+["生病看醫生",`I think I'm coming down with something.|我好像快生病了。
+I've had a fever since last night.|我從昨晚就開始發燒。
+My throat is killing me.|我喉嚨痛死了。
+You should stay home and rest.|你應該待在家休息。
+I made an appointment with my doctor.|我跟醫生約了看診。
+How long have you felt like this?|你這樣不舒服多久了？
+Take this twice a day after meals.|這個一天兩次，飯後吃。
+I'm feeling a lot better today.|我今天好多了。
+Don't come near me, I'm contagious.|別靠近我，我會傳染。
+I'll bring you some soup.|我帶點湯給你。`]
+]},
+{lv:3, label:"中級 ③", cefr:"B1+", groups:[
+["片語動詞（一）",`I'll pick you up at eight.|我八點去接你。
+Don't give up on me now.|現在別放棄我。
+I ran into your ex at the store.|我在店裡巧遇你前任。
+We need to figure this out together.|我們需要一起想辦法解決。
+Can you hang on a second?|你可以等一下嗎？
+I'm trying to cut back on coffee.|我正在試著少喝點咖啡。
+She turned him down again.|她又拒絕他了。
+Let's go over the plan one more time.|我們再把計畫過一遍。
+I can't put up with this anymore.|我再也受不了這個了。
+Things will work out in the end.|最後事情會解決的。`],
+["表達意見",`Honestly, I think you're making a mistake.|老實說，我覺得你在犯錯。
+I see your point, but I don't agree.|我懂你的意思，但我不同意。
+That's exactly what I was thinking.|我剛剛就是這樣想的。
+I'm not saying you're wrong, but...|我不是說你錯，但是……
+If you ask me, it's a terrible idea.|要我說的話，那是個爛主意。
+I could be wrong, but I don't think so.|我可能是錯的，但我不這麼認為。
+To be fair, she did warn us.|公平地說，她的確有警告我們。
+You can't be serious about this.|你不會是認真的吧。
+I've changed my mind about him.|我對他的看法改變了。
+Let's just agree to disagree.|我們就各自保留意見吧。`],
+["委婉拒絕",`I'd love to, but I've got a lot going on.|我很想去，但我手上事情很多。
+That's sweet of you, but I'll pass.|你人真好，但我就不參加了。
+Can I get back to you on that?|我可以晚點再回覆你嗎？
+I'm not really comfortable with that.|我對那個不太自在。
+Maybe some other time?|改天好嗎？
+I'm going to have to say no this time.|這次我得拒絕了。
+It's not you, I'm just exhausted.|不是你的問題，我只是累壞了。
+Thanks for thinking of me, though.|不過謝謝你想到我。
+I don't think I'm the right person for this.|我不覺得我是做這件事的適合人選。
+I already promised someone else.|我已經答應別人了。`],
+["溝通吵架",`Can we talk about what happened?|我們可以談談發生的事嗎？
+You never listen to me.|你從來不聽我說話。
+That's not fair and you know it.|那不公平，你自己也知道。
+Why are you making such a big deal out of this?|你為什麼要小題大作？
+I'm not mad, I'm just disappointed.|我不是生氣，我只是失望。
+Don't change the subject.|不要轉移話題。
+I need you to be honest with me.|我需要你對我誠實。
+Can we please stop yelling?|我們可以不要再吼了嗎？
+I feel like you don't trust me.|我覺得你不信任我。
+Let's take a break and talk later.|我們先冷靜一下，晚點再談。`],
+["回憶過去",`Remember when we used to stay up all night?|記得我們以前常常熬夜嗎？
+I used to have a huge crush on him.|我以前超迷戀他的。
+Those were the best years of my life.|那是我人生中最棒的幾年。
+I can't believe it's been ten years.|真不敢相信已經十年了。
+We were so young and stupid back then.|我們那時候又年輕又傻。
+I still think about that trip sometimes.|我有時候還是會想起那趟旅行。
+We've known each other since college.|我們從大學就認識了。
+I wish I could go back and do it again.|真希望可以回去再來一次。
+You haven't changed a bit.|你一點都沒變。
+That brings back so many memories.|那勾起好多回憶。`],
+["未來計畫",`Where do you see yourself in five years?|你覺得五年後你會在哪裡？
+I'm thinking about going back to school.|我在考慮回學校讀書。
+Someday, I want to open my own business.|有一天我想自己創業。
+I'm not ready to settle down yet.|我還沒準備好安定下來。
+We're saving up to buy a house.|我們在存錢買房。
+I'd like to travel more before I get older.|我想在變老之前多去旅行。
+I have no idea what I want to do with my life.|我完全不知道我這輩子想做什麼。
+It's never too late to start over.|重新開始永遠不嫌晚。
+I'm going to take it one day at a time.|我會一天一天來。
+Who knows what's going to happen?|誰知道會發生什麼事呢？`],
+["健身健康",`I'm trying to eat healthier this year.|我今年想吃得健康一點。
+I signed up for a gym, but I never go.|我報名了健身房，但從來沒去。
+I'm so out of shape.|我體能變好差。
+Let's go for a run tomorrow morning.|我們明天早上去跑步吧。
+I'm sore from yesterday's workout.|我昨天運動完全身痠痛。
+I need to drink more water.|我需要多喝水。
+Getting enough sleep makes a huge difference.|睡得夠真的差很多。
+I've been doing yoga to relax.|我最近做瑜伽來放鬆。
+I feel so much better when I exercise.|我運動的時候感覺好很多。
+Small changes add up over time.|小改變累積起來效果很大。`],
+["花錢省錢",`I'm totally broke until payday.|我在發薪日前完全沒錢了。
+Where did all my money go?|我的錢都跑去哪了？
+I need to stop eating out so much.|我得停止這麼常外食。
+That's way out of my budget.|那完全超出我的預算。
+Can you spot me twenty bucks?|你可以先借我二十塊嗎？
+I'll pay you back next week, I swear.|我發誓下週還你。
+It's expensive, but it'll last forever.|很貴，但可以用很久。
+I finally paid off my credit card.|我終於還清信用卡了。
+I'm trying to save a little every month.|我每個月都試著存一點。
+Money can't buy happiness, but it helps.|錢買不到快樂，但有幫助。`],
+["手機網路",`My phone died in the middle of the call.|我的手機在通話中沒電了。
+Why didn't you answer my texts?|你為什麼不回我訊息？
+I left you, like, five voicemails.|我留了大概五通語音留言給你。
+I saw your post. That's so cool!|我看到你的貼文了，好酷！
+I'm trying to spend less time on my phone.|我在試著少用手機。
+The Wi-Fi keeps cutting out.|Wi-Fi 一直斷線。
+Send me the pictures from last night.|把昨晚的照片傳給我。
+Did you see the video I sent you?|你有看到我傳給你的影片嗎？
+I accidentally deleted everything.|我不小心把全部刪掉了。
+Can you help me set this up?|你可以幫我設定這個嗎？`],
+["派對聚會",`Thanks for coming, it means a lot.|謝謝你來，這對我意義重大。
+Make yourself at home.|當自己家就好。
+Who's in charge of the music?|誰負責放音樂？
+I don't know anyone here.|我在這裡一個人都不認識。
+Let me introduce you to my friends.|我介紹我的朋友給你認識。
+This party is so much fun!|這個派對好好玩！
+I think I had a little too much to drink.|我好像喝得有點多。
+Let's play a game!|我們來玩個遊戲吧！
+We should do this every year.|我們應該每年都辦一次。
+Who's going to help me clean up?|誰要幫我收拾？`]
+]},
+{lv:4, label:"中級 ④", cefr:"B1+", groups:[
+["片語動詞（二）",`I'm really looking forward to the weekend.|我真的很期待週末。
+Can you look after my cat while I'm away?|我不在的時候你可以幫我照顧貓嗎？
+We broke up a few months ago.|我們幾個月前分手了。
+I need to catch up on some sleep.|我需要補眠。
+She came up with a brilliant idea.|她想出一個超棒的點子。
+Don't let him talk you into it.|別讓他說服你做那件事。
+I'll fill you in later.|我晚點再跟你說細節。
+He keeps showing up at my work.|他一直出現在我工作的地方。
+Let's not bring that up again.|我們別再提那件事了。
+It turns out she was right all along.|結果她從頭到尾都是對的。`],
+["假設情境",`What would you do if you won the lottery?|如果你中樂透你會做什麼？
+If I had known, I would have told you.|如果我早知道，我就會告訴你了。
+I wouldn't do that if I were you.|如果我是你，我不會那樣做。
+What if she says no?|如果她拒絕怎麼辦？
+If he calls, tell him I'm not here.|如果他打來，跟他說我不在。
+I'd go with you if I didn't have to work.|如果我不用上班我就會跟你去。
+Imagine if we'd never met.|想像一下如果我們從沒認識。
+If only I'd listened to you.|要是我當初聽你的就好了。
+Suppose it doesn't work out. Then what?|假設行不通呢？然後怎麼辦？
+As long as you're happy, I'm happy.|只要你開心，我就開心。`],
+["抱怨不滿",`I've been waiting for over an hour.|我已經等了超過一個小時了。
+This is the third time this has happened.|這已經是第三次發生了。
+I'm sick and tired of his excuses.|我受夠了他的藉口。
+Why is it always my job to fix things?|為什麼總是我要收拾殘局？
+Nobody ever asks what I want.|從來沒人問我想要什麼。
+I can't believe how rude she was.|真不敢相信她有多沒禮貌。
+The service here has gotten so bad.|這裡的服務變得好差。
+This is ridiculous, and you know it.|這太扯了，你自己也知道。
+I'm not going to put up with this.|我不會忍受這種事。
+I want to speak to someone in charge.|我要找負責人談。`],
+["職場同事",`Can you cover for me this afternoon?|你今天下午可以幫我代班嗎？
+I'm swamped, can this wait until tomorrow?|我忙翻了，這可以等到明天嗎？
+She's been getting on my nerves lately.|她最近一直惹毛我。
+We're all in this together.|我們是一起的。
+He's always trying to impress the boss.|他總是想討老闆歡心。
+I think I'm going to ask for a raise.|我想我要去要求加薪。
+Let's grab lunch and talk about it.|我們去吃午餐順便聊這件事。
+I'm not sure I'm cut out for this job.|我不確定我適不適合這份工作。
+Great work today, seriously.|今天做得很好，說真的。
+Can we keep this between us?|這件事可以只有我們知道嗎？`],
+["分手失戀",`I think we need to take a break.|我想我們需要暫時分開一下。
+It's over between us.|我們之間結束了。
+I just don't feel the same way anymore.|我只是已經沒有同樣的感覺了。
+He broke up with me over text!|他用簡訊跟我分手！
+I'm better off without him.|沒有他我會過得更好。
+I keep checking to see if she texted.|我一直看她有沒有傳訊息。
+It still hurts when I see them together.|看到他們在一起我還是會痛。
+Plenty of fish in the sea.|天涯何處無芳草。
+I'm not ready to date again.|我還沒準備好再約會。
+One day you'll look back and laugh.|有一天你回頭看會笑出來的。`],
+["交朋友",`We hit it off right away.|我們一見如故。
+I feel like I've known you forever.|我覺得好像認識你很久了。
+We have so much in common.|我們有好多共同點。
+You can always count on me.|你隨時都可以靠我。
+She's more like a sister than a friend.|她比較像姊妹而不是朋友。
+I'm so lucky to have friends like you.|有你們這樣的朋友我真幸運。
+We drifted apart after college.|大學畢業後我們就漸行漸遠了。
+It's hard to make friends as an adult.|長大後交朋友很難。
+I'd do anything for you guys.|為了你們我什麼都願意做。
+Friends are the family you choose.|朋友是你自己選的家人。`],
+["興趣嗜好",`I've been really into cooking lately.|我最近很迷做菜。
+I'm learning to play the guitar.|我在學彈吉他。
+What do you like to do in your free time?|你空閒時間喜歡做什麼？
+I can spend hours reading in a café.|我可以在咖啡廳看書好幾個小時。
+I'm not very good at it, but it's fun.|我不太厲害，但很好玩。
+I picked up painting during the lockdown.|我在封城期間開始畫畫。
+You should come to my class sometime.|你找時間來上我的課。
+It helps me take my mind off things.|它讓我可以不去想煩心事。
+I've always wanted to learn how to dance.|我一直很想學跳舞。
+I'm obsessed with this new show.|我超迷這部新劇。`],
+["生日送禮",`Happy birthday! Make a wish!|生日快樂！許個願吧！
+You didn't have to get me anything.|你不用送我東西的。
+I love it! How did you know?|我好喜歡！你怎麼知道的？
+It's the thought that counts.|心意最重要。
+We're throwing you a surprise party.|我們要幫你辦驚喜派對。
+Don't tell her, it's a surprise.|別告訴她，這是驚喜。
+I have no idea what to get him.|我完全不知道要送他什麼。
+I hope you like it. I made it myself.|希望你喜歡，這是我自己做的。
+Thirty isn't old, I promise.|三十歲不老，我保證。
+This is the best birthday ever.|這是我過過最棒的生日。`],
+["小謊與坦白",`Okay, I have a confession to make.|好吧，我要坦白一件事。
+Promise you won't be mad.|答應我你不會生氣。
+I kind of lied about where I was.|我對我去哪裡這件事有點說謊。
+I didn't want to hurt your feelings.|我不想傷害你的感受。
+It was just a little white lie.|那只是個善意的小謊。
+You'd better not be lying to me.|你最好不要騙我。
+Why didn't you just tell me the truth?|你為什麼不直接說實話？
+I've been meaning to tell you for weeks.|我好幾個禮拜前就想告訴你了。
+I swear I'll never do it again.|我發誓再也不會這樣了。
+I'm glad you finally told me.|我很高興你終於告訴我了。`],
+["做決定",`I can't make up my mind.|我拿不定主意。
+What would you do in my shoes?|如果你是我你會怎麼做？
+I need to weigh the pros and cons.|我需要衡量優缺點。
+It's a tough call.|這很難決定。
+Let's just flip a coin.|我們擲硬幣決定吧。
+I've thought about it, and I'm going to do it.|我想過了，我要做。
+There's no going back now.|現在沒有回頭路了。
+I hope I'm making the right choice.|希望我做的是正確的選擇。
+Follow your heart.|跟著你的心走。
+Whatever you decide, I've got your back.|不管你怎麼決定，我都挺你。`]
+]},
+{lv:5, label:"中級 ⑤", cefr:"B1+", groups:[
+["常用慣用語",`It's not the end of the world.|又不是世界末日。
+Let's play it by ear.|我們見機行事吧。
+I'm all ears.|我洗耳恭聽。
+That's the last straw.|這是最後一根稻草了。（忍無可忍）
+You hit the nail on the head.|你說到重點了。
+Let's call it a night.|今晚就到這裡吧。
+Speak of the devil!|說曹操曹操就到！
+I'm feeling a bit under the weather.|我覺得有點不舒服。
+Break a leg tonight!|今晚祝你演出順利！
+It costs an arm and a leg.|那貴得要命。`],
+["說服別人",`Come on, just this once.|拜託啦，就這一次。
+Trust me, you won't regret it.|相信我，你不會後悔的。
+What's the worst that could happen?|最糟又能怎樣？
+Think about how much fun it'll be.|想想看會有多好玩。
+You'll never know unless you try.|不試試看你永遠不會知道。
+I'll owe you big time.|我會欠你一個大人情。
+Everyone else is going, so why not you?|其他人都要去，你為什麼不去？
+Just hear me out for a second.|先聽我說完一下。
+Give it a chance, you might like it.|給它一個機會，你可能會喜歡。
+Okay, fine, you win.|好啦好啦，你贏了。`],
+["承認錯誤",`You were right and I was wrong.|你是對的，我錯了。
+I totally messed up.|我完全搞砸了。
+I should have listened to you from the start.|我從一開始就該聽你的。
+That's on me.|那是我的責任。
+I take full responsibility.|我負全部的責任。
+I don't know what I was thinking.|我不知道我那時候在想什麼。
+Let me try to fix this.|讓我試著補救。
+I've learned my lesson.|我學到教訓了。
+It won't happen again, I promise.|不會再發生了，我保證。
+Thanks for giving me another chance.|謝謝你再給我一次機會。`],
+["複雜心情",`I'm happy for her, but it's also kind of sad.|我替她高興，但也有點難過。
+I don't know how I feel about it yet.|我還不知道我對這件事的感覺。
+Part of me wants to stay.|我心裡有一部分想留下來。
+I'm excited and terrified at the same time.|我又興奮又害怕。
+It's hard to explain.|這很難解釋。
+I feel guilty for feeling relieved.|我因為鬆了一口氣而覺得內疚。
+I thought I'd be happier about it.|我以為我會更開心的。
+I'm jealous, and I hate that I'm jealous.|我在吃醋，而且我討厭自己吃醋。
+I miss the way things used to be.|我懷念以前的樣子。
+I guess I'm just not over it yet.|我想我只是還沒走出來。`],
+["給回饋",`Can I give you some honest feedback?|我可以給你一些坦白的意見嗎？
+I really like where this is going.|我很喜歡這個方向。
+This part could use a little more work.|這部分還可以再加強一點。
+Have you thought about trying it this way?|你有想過用這個方式試試看嗎？
+It's good, but it's not quite there yet.|很好，但還差一點。
+I think you're being too hard on yourself.|我覺得你對自己太嚴格了。
+You've improved so much since last time.|你比上次進步好多。
+Don't take this the wrong way, but...|別誤會我的意思，但是……
+I appreciate you telling me that.|謝謝你跟我說這些。
+That's really helpful, thanks.|這真的很有幫助，謝謝。`],
+["說故事",`You won't believe what happened to me today.|你不會相信我今天發生了什麼事。
+So, there I was, standing in the rain.|所以，我就站在雨中。
+And then, out of nowhere, he shows up.|然後，他突然冒出來。
+I was like, what are you doing here?|我就說，你在這裡幹嘛？
+Long story short, I missed my flight.|長話短說，我錯過了班機。
+To make things worse, my phone was dead.|更糟的是，我的手機沒電了。
+You had to be there.|你當時要在場才懂。
+Anyway, where was I?|總之，我剛剛說到哪了？
+And that's how we ended up together.|然後我們就是這樣在一起的。
+I'll never forget that day.|我永遠不會忘記那天。`],
+["人生大事",`We're getting married next spring!|我們明年春天要結婚了！
+We're having a baby!|我們要生寶寶了！
+I'm moving across the country.|我要搬到另一個城市去了。
+I finally got my degree.|我終於拿到學位了。
+I just bought my first house.|我剛買了我的第一間房子。
+I'm starting my own company.|我要自己開公司了。
+It's a huge step for me.|這對我來說是很大的一步。
+I'm terrified, but I know it's right.|我很害怕，但我知道這是對的。
+Everything is about to change.|一切都要改變了。
+I couldn't have done it without you.|沒有你我做不到。`],
+["文化差異",`Is it rude to do that here?|在這裡這樣做會不禮貌嗎？
+In Taiwan, we usually do it differently.|在台灣，我們通常用不同的方式做。
+I'm still getting used to the culture.|我還在適應這裡的文化。
+People here are so much more direct.|這裡的人直接多了。
+Do you tip at restaurants in your country?|在你們國家餐廳要給小費嗎？
+That would be considered strange back home.|那在我家鄉會被認為很奇怪。
+I love learning about different customs.|我很喜歡了解不同的習俗。
+It took me a while to understand the humor.|我花了一段時間才懂這裡的幽默。
+Some things just get lost in translation.|有些東西翻譯就是會失去原味。
+We're more alike than we think.|我們比想像中更相像。`],
+["開始聊新聞",`Did you see the news this morning?|你今天早上有看新聞嗎？
+Everyone's talking about it.|大家都在討論這件事。
+I read an interesting article about that.|我讀到一篇關於這個的有趣文章。
+I'm not sure if that story is true.|我不確定那個報導是不是真的。
+Where did you hear that?|你在哪裡聽到的？
+Prices keep going up everywhere.|到處都在漲價。
+It's all over social media.|社群媒體上到處都是。
+I try not to watch too much news.|我盡量不要看太多新聞。
+It's crazy how fast things are changing.|事情變化得太快了，好扯。
+What do you think about it?|你對這件事怎麼看？`],
+["聊電影影集",`Have you seen it yet? No spoilers!|你看了嗎？不准爆雷！
+I binge-watched the whole season in one weekend.|我一個週末就追完一整季。
+The ending totally blew my mind.|結局完全震撼到我了。
+I can't believe they killed off my favorite character.|真不敢相信他們讓我最愛的角色死掉。
+The book was way better than the movie.|原著比電影好看太多了。
+I cried like a baby at the end.|最後我哭得像個小孩。
+It's one of those shows you can watch over and over.|那是那種可以一看再看的影集。
+Who's your favorite character?|你最喜歡哪個角色？
+It started slow, but it gets really good.|一開始很慢，但後來超好看。
+We should have a movie night this week.|我們這週應該來個電影之夜。`]
+]}
+];
+
+LEVEL_DATA.push(
+{lv:6, label:"中級 ⑥", cefr:"B1+", groups:[
+["室友糾紛",`Okay, we need to set some ground rules around here.|好，我們得在這裡定一些基本規則。
+You can't just eat my food without asking first.|你不能沒問過就吃我的東西。
+I'm not your mom, so stop leaving your stuff everywhere.|我又不是你媽，別再把東西丟得到處都是。
+Who keeps turning the heat all the way up?|是誰一直把暖氣開到最強？
+If you're going to have people over, at least give me a heads-up.|你要找人來的話，至少先跟我說一聲。
+I'm not trying to start a fight, I just want it to be fair.|我不是想吵架，我只是希望公平一點。
+Let's make a chore chart and actually stick to it.|我們來排個家事表，而且真的要照做。
+Your music was so loud I couldn't hear myself think.|你的音樂大聲到我都沒辦法思考。
+I paid for the last three pizzas, so it's your turn.|前三次披薩都是我付的，所以輪到你了。
+Fine, but you're cleaning the bathroom this week.|好吧，但這禮拜浴室你來掃。`],
+["職場八卦",`Did you hear that Mark got let go yesterday?|你有聽說馬克昨天被開除了嗎？
+Apparently, the boss is dating someone from accounting.|聽說老闆在跟會計部的人交往。
+I'm not supposed to say anything, but they're cutting jobs.|我本來不該說的，但他們要裁員了。
+She got promoted, and nobody knows why.|她升官了，沒人知道為什麼。
+Everyone's acting weird since the meeting this morning.|從今天早上開會後大家都怪怪的。
+I heard it straight from his assistant.|我是直接從他助理那裡聽來的。
+Let's not spread rumors until we know for sure.|在確定之前我們先別亂傳。
+I have a feeling something big is about to happen.|我有種預感，好像有什麼大事要發生了。
+Keep your head down and you'll be fine.|低調一點就沒事了。
+Honestly, office drama is the only fun part of my day.|老實說，辦公室八卦是我一天中唯一有趣的部分。`],
+["約會後續",`So, are you going to see him again?|所以，你還會再跟他見面嗎？
+He texted me the second I got home.|我一到家他就傳訊息給我了。
+I don't want to look too interested.|我不想看起來太有興趣。
+How long should I wait before I text her back?|我要等多久再回她訊息？
+We talked for hours and it felt like minutes.|我們聊了好幾個小時，感覺卻像只過了幾分鐘。
+There's something about him I can't figure out.|他身上有種我搞不懂的東西。
+I think I'm starting to really like her.|我想我開始真的喜歡她了。
+He's sweet, but there's just no chemistry.|他人很好，但就是沒有火花。
+We're taking it slow, and that's fine with me.|我們慢慢來，我覺得這樣很好。
+Should I invite him to the party, or is that too soon?|我應該邀他來派對嗎，還是太快了？`],
+["朋友求助",`I hate to ask, but I really need your help.|我很不想開口，但我真的需要你幫忙。
+Can I crash on your couch for a few nights?|我可以在你家沙發睡幾晚嗎？
+My car broke down in the middle of nowhere.|我的車在荒郊野外拋錨了。
+I locked myself out of my apartment again.|我又把自己鎖在公寓外面了。
+Could you pretend to be my boyfriend for one night?|你可以假裝當我男朋友一個晚上嗎？
+I need someone to talk me out of a bad decision.|我需要有人勸我別做一個爛決定。
+I'll explain everything later, just come quickly.|我晚點再全部解釋，你先趕快過來。
+You're the only person I can trust with this.|這件事我只能信任你。
+I swear, this is the last favor I'll ever ask.|我發誓這是我最後一次求你幫忙。
+Of course I'll help. That's what friends are for.|我當然會幫你，朋友就是要這樣啊。`],
+["尷尬場面",`Well, this is awkward.|嗯，這真尷尬。
+I just waved at someone who wasn't waving at me.|我剛剛對一個不是在跟我揮手的人揮手。
+I called my boss "Mom" in front of everyone.|我在大家面前叫我老闆「媽」。
+Please tell me nobody saw that.|拜託告訴我沒人看到。
+I completely forgot her name halfway through the conversation.|聊到一半我完全忘了她的名字。
+I accidentally sent that text to the wrong person.|我不小心把那則訊息傳給錯的人了。
+There was spinach in my teeth the whole time?|我牙齒上整段時間都卡著菠菜？
+Let's just pretend this never happened.|我們就假裝這件事從沒發生過吧。
+I wanted the ground to open up and swallow me.|我好想找個地洞鑽進去。
+At least we'll laugh about it someday.|至少有一天我們會笑著聊這件事。`],
+["計畫生變",`Bad news, the restaurant lost our reservation.|壞消息，餐廳把我們的訂位弄丟了。
+Change of plans, we're meeting at my place instead.|計畫改了，我們改在我家見。
+The flight got canceled because of the storm.|班機因為暴風雨取消了。
+Something came up at work, so I'll be late.|工作臨時有事，所以我會晚到。
+Let's just go with the flow tonight.|今晚我們就隨遇而安吧。
+I had the whole day planned, and now it's ruined.|我整天都計畫好了，現在全毀了。
+Do we have a plan B?|我們有備案嗎？
+It's fine, we can always do it next weekend.|沒關係，我們隨時可以下週末再做。
+Honestly, this might turn out even better.|老實說，這樣結果可能更好。
+Nothing ever goes the way I plan it.|事情從來不照我的計畫走。`],
+["說服家人",`Mom, I know what I'm doing, I promise.|媽，我知道自己在做什麼，我保證。
+I'm not a kid anymore, you have to trust me.|我已經不是小孩了，你得相信我。
+I know you're worried, but this is my decision.|我知道你擔心，但這是我的決定。
+Can you at least listen before you say no?|你可以至少先聽完再拒絕嗎？
+It's not as risky as it sounds.|它沒有聽起來那麼危險。
+I've already thought it through really carefully.|我已經非常仔細地想過了。
+Dad, everyone has to start somewhere.|爸，每個人都得從某個地方開始。
+I'll call you every week, so you'll know I'm okay.|我每週都會打給你，讓你知道我沒事。
+If it doesn't work out, I'll come home.|如果行不通，我就回家。
+Thanks for supporting me, even when you don't agree.|謝謝你們支持我，就算你們不同意。`],
+["健康飲食",`I've been trying to cut out sugar, and it's not easy.|我一直在試著戒糖，真的不容易。
+I stopped eating meat about a year ago.|我大概一年前開始不吃肉了。
+Do they have any vegetarian options here?|這裡有素食的選擇嗎？
+I feel so much lighter since I changed my diet.|我改變飲食之後覺得身體輕盈多了。
+I'm not on a diet, I just want to feel better.|我不是在節食，我只是想讓自己感覺好一點。
+I meal-prep every Sunday so I don't eat junk all week.|我每個星期天都會備餐，這樣一整週才不會亂吃。
+One cookie won't kill you, you know.|吃一塊餅乾又不會死。
+I've been drinking way too much coffee lately.|我最近咖啡喝太多了。
+Cooking at home saves money and it's healthier.|在家煮又省錢又健康。
+Everything in moderation, right?|凡事適量就好，對吧？`],
+["旅行出包",`The airline lost my luggage.|航空公司把我的行李弄丟了。
+We missed the last train and had to get a cab.|我們錯過了末班車，只好叫計程車。
+The hotel looked nothing like the pictures.|飯店跟照片上完全不一樣。
+I left my passport in the taxi!|我把護照忘在計程車上了！
+Our phones died and we had no idea where we were.|我們的手機都沒電了，完全不知道自己在哪。
+I got food poisoning on the second day.|我第二天就食物中毒了。
+We took a wrong turn and ended up in another town.|我們轉錯彎，結果跑到另一個鎮去了。
+It was a disaster, but it's a great story now.|那是一場災難，但現在變成很棒的故事。
+Next time, I'm planning everything myself.|下次我要自己規劃一切。
+At least the view made up for it.|至少風景彌補了這一切。`],
+["聊新聞：物價",`Have you noticed how expensive groceries have gotten?|你有沒有注意到買菜變得好貴？
+My rent went up again this year.|我的房租今年又漲了。
+Everything costs more, but my salary hasn't changed.|什麼都變貴了，但我的薪水沒變。
+I read that prices are expected to keep rising.|我看到報導說物價預計會繼續上漲。
+Eating out has become a luxury.|外食變成一種奢侈了。
+People are cutting back on everything.|大家什麼都在省。
+Gas prices are through the roof right now.|現在油價高得嚇人。
+I've started comparing prices before I buy anything.|我開始買東西前都會先比價。
+It's hard for young people to save money these days.|現在年輕人很難存錢。
+Do you think it'll get better next year?|你覺得明年會好轉嗎？`]
+]},
+{lv:7, label:"中級 ⑦", cefr:"B1+", groups:[
+["打賭競爭",`I bet you twenty bucks you can't do it.|我跟你賭二十塊你做不到。
+You're on!|賭就賭！
+Loser buys dinner for everyone.|輸的人請大家吃晚餐。
+I'm not competitive, I just like winning.|我不是好勝，我只是喜歡贏。
+You totally cheated, and you know it.|你根本作弊，你自己知道。
+Best two out of three?|三戰兩勝？
+Fine, you win this round, but this isn't over.|好，這局算你贏，但還沒結束。
+I've been practicing all week for this.|我為了這個練了一整個禮拜。
+Don't be a sore loser.|別輸不起嘛。
+Admit it, I'm better at this than you.|承認吧，我比你厲害。`],
+["秘密曝光",`How did you find out?|你是怎麼發現的？
+Who else knows about this?|還有誰知道這件事？
+I was going to tell you, I just didn't know how.|我本來要告訴你的，只是不知道怎麼開口。
+You've known this whole time and didn't say anything?|你一直都知道卻什麼都沒說？
+It slipped out, I'm so sorry.|我不小心說溜嘴了，真的很抱歉。
+Everyone was in on it except me.|除了我以外大家都知道。
+I can't believe you'd keep this from me.|真不敢相信你會瞞著我這件事。
+It wasn't my secret to tell.|那不是我能說的秘密。
+I feel like I don't even know you anymore.|我覺得我好像不認識你了。
+Okay, no more secrets from now on.|好，從現在開始不准再有秘密。`],
+["同居生活",`I think we should move in together.|我想我們應該搬來一起住。
+Are you sure we're ready for this?|你確定我們準備好了嗎？
+Where am I supposed to put all my stuff?|我所有的東西要放哪裡？
+You can have half the closet. Well, maybe a third.|衣櫃可以給你一半，嗯，也許三分之一。
+We need to decide who pays for what.|我們得決定誰付哪些錢。
+It's weird seeing your toothbrush next to mine.|看到你的牙刷在我的旁邊感覺好奇妙。
+I didn't know you snored this loudly.|我不知道你打呼這麼大聲。
+Living together is harder than I thought.|一起住比我想像的難。
+But coming home to you is the best part of my day.|但回家看到你是我一天中最棒的時刻。
+This finally feels like our place.|現在終於感覺像我們的家了。`],
+["面試進階",`Tell me about a time you made a mistake at work.|說說你在工作上犯過的一次錯誤。
+I'd say my biggest weakness is that I take on too much.|我會說我最大的弱點是攬太多事情在身上。
+What do you think you can bring to the team?|你覺得你能為團隊帶來什麼？
+I'm a quick learner and I work well under pressure.|我學得很快，而且在壓力下表現很好。
+Why are you leaving your current job?|你為什麼要離開現在的工作？
+I'm looking for more room to grow.|我在找更多成長的空間。
+What are your salary expectations?|你期望的薪資是多少？
+I'm open to discussing that based on the role.|我願意依照職位內容來討論。
+Do you have any questions for us?|你有什麼問題想問我們嗎？
+What does a typical day look like in this position?|這個職位一般的一天是怎麼樣的？`],
+["吃醋",`Who was that guy you were talking to?|剛剛跟你說話的那個男的是誰？
+I'm not jealous, I'm just asking.|我沒有吃醋，我只是問問。
+Why does she keep texting you so late?|她為什麼一直那麼晚傳訊息給你？
+You never laugh at my jokes like that.|你從來不會那樣笑我的笑話。
+It's nothing, he's just a friend from work.|沒什麼，他只是同事。
+I trust you, I just don't trust him.|我相信你，我只是不信任他。
+Okay, maybe I'm a little jealous.|好吧，也許我有點吃醋。
+You have nothing to worry about, I promise.|你完全不用擔心，我保證。
+I know I'm being silly, but it bothers me.|我知道我很傻，但這讓我很在意。
+Thanks for being patient with me.|謝謝你對我這麼有耐心。`],
+["好友吵架",`You've been avoiding me all week.|你整個禮拜都在躲我。
+I didn't think you'd take it so personally.|我沒想到你會這麼放在心上。
+You always make everything about you.|你總是把什麼事都扯到你自己身上。
+I was just trying to help.|我只是想幫忙。
+Well, you didn't help, you made it worse.|嗯，你沒幫到忙，你讓事情更糟。
+I'm tired of always being the one who apologizes.|我受夠每次都是我先道歉了。
+Can we please just talk like adults?|我們可以像大人一樣好好談嗎？
+I miss hanging out with you.|我很想念跟你一起混的日子。
+Our friendship means more to me than this argument.|我們的友誼比這場爭吵重要多了。
+Okay, let's hug it out.|好啦，抱一下就和好了。`],
+["安慰失業",`I'm so sorry about your job.|你工作的事我很遺憾。
+It wasn't fair, and it wasn't your fault.|那不公平，也不是你的錯。
+Take some time for yourself before you start looking.|先給自己一點時間，再開始找工作。
+You're way too talented to be out of work for long.|你這麼有才華，不會失業太久的。
+Maybe this is a chance to try something new.|也許這是嘗試新東西的機會。
+Let me know if you want help with your résumé.|如果需要幫忙改履歷就跟我說。
+I know someone who might be hiring.|我認識一個可能在找人的人。
+It's okay to feel lost for a while.|有一陣子覺得迷惘是正常的。
+Dinner's on me until you find something.|在你找到工作之前晚餐我請。
+You'll look back on this as a turning point.|以後你回頭看，會覺得這是一個轉捩點。`],
+["婚禮籌備",`Will you be my maid of honor?|你願意當我的伴娘嗎？
+We've been planning this wedding for a year.|我們籌備這場婚禮一年了。
+My mom wants to invite two hundred people.|我媽想邀請兩百個人。
+We can't agree on anything, not even the cake.|我們什麼都談不攏，連蛋糕都是。
+The venue is gorgeous, but it's way over budget.|場地很美，但嚴重超出預算。
+I'm starting to think we should just run away and elope.|我開始覺得我們乾脆私奔算了。
+Have you written your speech yet?|你的致詞寫好了嗎？
+Please don't tell any embarrassing stories about me.|拜託不要講任何讓我丟臉的故事。
+I can't believe you're actually getting married.|真不敢相信你真的要結婚了。
+It's going to be perfect, no matter what happens.|不管發生什麼，都會很完美的。`],
+["科技煩惱",`My laptop just froze in the middle of my presentation.|我的筆電在簡報到一半時當機了。
+Have you tried turning it off and on again?|你試過把它關掉再打開嗎？
+I think my account got hacked.|我覺得我的帳號被盜了。
+I can't remember any of my passwords.|我一個密碼都記不起來。
+Why does every app want me to make an account?|為什麼每個 App 都要我註冊帳號？
+My phone storage is full again.|我的手機容量又滿了。
+I spent an hour on hold with customer service.|我跟客服等線等了一個小時。
+Technology is supposed to make life easier.|科技應該要讓生活更輕鬆才對。
+Can you show me how to back up my photos?|你可以教我怎麼備份照片嗎？
+I'm officially too old for this.|我正式宣布我已經老到搞不懂這些了。`],
+["聊新聞：科技",`Did you see that new phone they just announced?|你有看到他們剛發表的新手機嗎？
+Everyone's talking about artificial intelligence these days.|現在大家都在談人工智慧。
+I've started using AI to help me write emails.|我開始用 AI 幫我寫電子郵件。
+Some people are worried robots will take their jobs.|有些人擔心機器人會搶走他們的工作。
+It's amazing and a little scary at the same time.|這很驚人，同時也有點可怕。
+Self-driving cars are already on the roads in some cities.|有些城市已經有自駕車在路上跑了。
+I don't think I'd feel safe in one yet.|我覺得我還不敢坐。
+Do you believe everything you read online?|你會相信網路上看到的所有東西嗎？
+It's getting harder to tell what's real and what's fake.|越來越難分辨什麼是真、什麼是假了。
+I wonder what life will look like in ten years.|我好奇十年後的生活會是什麼樣子。`]
+]}
+);
+
+LEVEL_DATA.push(
+{lv:8, label:"中級 ⑧", cefr:"B1+", groups:[
+["嘴硬逞強",`I'm totally fine. Why would I not be fine?|我完全沒事，我為什麼會有事？
+I don't need anyone's help, thank you very much.|我不需要任何人幫忙，真是謝謝喔。
+I wasn't scared, I was just being careful.|我不是害怕，我只是小心而已。
+I meant to do that.|我是故意的。
+Crying? I'm not crying, something's in my eye.|哭？我沒哭，是東西跑進眼睛裡了。
+I could quit anytime I want.|我想停隨時都能停。
+Of course I know how to cook. I just choose not to.|我當然會做菜，我只是選擇不做。
+It doesn't bother me at all. Not even a little.|那完全不會困擾我，一點都不會。
+I've got it under control.|我都在掌控之中。
+Okay, maybe I could use a little help.|好吧，也許我需要一點點幫忙。`],
+["誤會一場",`Wait, I think there's been a misunderstanding.|等等，我想這中間有誤會。
+That's not what I said at all.|我完全不是那樣說的。
+You totally got the wrong idea.|你完全誤會了。
+I thought you were talking about someone else.|我以為你在說別人。
+So you weren't mad at me this whole time?|所以你這段時間都沒有在生我的氣？
+I can't believe we fought over nothing.|真不敢相信我們為了沒什麼的事吵架。
+Let me explain before you jump to conclusions.|在你下結論之前先讓我解釋。
+It sounds bad, but there's a good explanation.|聽起來很糟，但有很好的解釋。
+Why didn't you just ask me?|你為什麼不直接問我？
+Well, that clears things up.|嗯，這樣就清楚了。`],
+["告白",`There's something I've been wanting to tell you.|有件事我一直想告訴你。
+I don't know how to say this, so I'll just say it.|我不知道怎麼說，所以我就直說了。
+I think I'm falling for you.|我想我愛上你了。
+I've liked you since the day we met.|從我們認識的那天起我就喜歡你了。
+You don't have to say anything right now.|你現在不用回答。
+I just couldn't keep it to myself anymore.|我只是再也藏不住了。
+I hope this doesn't ruin our friendship.|希望這不會毀了我們的友誼。
+I feel the same way. I always have.|我也有同樣的感覺，一直都有。
+What took you so long?|你怎麼拖這麼久？
+I'm so glad you finally said it.|我好高興你終於說出口了。`],
+["升遷加薪",`I've been working toward this promotion for two years.|我為了這次升遷努力兩年了。
+I'm going to ask for a raise, wish me luck.|我要去要求加薪了，祝我好運。
+I've taken on a lot more responsibility lately.|我最近承擔了更多責任。
+I think my work speaks for itself.|我覺得我的工作成果就說明了一切。
+They gave the position to someone with less experience.|他們把職位給了一個經驗比較少的人。
+I'm not going to sit around and wait forever.|我不會一直坐著等下去。
+Guess who's the new manager!|猜猜誰是新經理！
+It comes with a bigger office and a lot more stress.|多了更大的辦公室，也多了更多壓力。
+I couldn't have done it without my team.|沒有我的團隊我做不到。
+Drinks are on me tonight!|今晚喝酒我請！`],
+["寵物生活",`My cat knocked everything off my desk again.|我的貓又把我桌上的東西全推下去了。
+She only loves me when it's time to eat.|她只有在吃飯時間才愛我。
+I think my cat is judging me right now.|我覺得我的貓正在評判我。
+He sleeps about twenty hours a day.|他一天大概睡二十個小時。
+I'm thinking about adopting another cat.|我在考慮再領養一隻貓。
+Are you a cat person or a dog person?|你是貓派還是狗派？
+My cat sits on my laptop whenever I'm working.|我只要在工作，我的貓就坐在我的筆電上。
+Can you feed my cat while I'm out of town?|我出城的時候你可以幫我餵貓嗎？
+She brought me a dead bug as a present.|她送我一隻死蟲當禮物。
+Honestly, my cat is my favorite roommate.|老實說，我的貓是我最喜歡的室友。`],
+["懷舊",`This song takes me right back to high school.|這首歌讓我一下子回到高中。
+Do you remember our first apartment?|你還記得我們第一間公寓嗎？
+It was tiny and the heat never worked.|它好小，暖氣也從來都不會動。
+But we were so happy back then.|但我們那時候好快樂。
+I found a box of old photos last night.|我昨晚找到一盒舊照片。
+Look at my hair! What was I thinking?|看看我的頭髮！我那時候在想什麼？
+We used to talk on the phone for hours.|我們以前常常講電話講好幾個小時。
+Everything seemed so simple back then.|那時候一切都好簡單。
+I wouldn't trade those memories for anything.|拿什麼我都不換那些回憶。
+Let's make some new memories this year.|我們今年來創造一些新回憶吧。`],
+["時間管理",`I have way too much on my plate right now.|我現在手上的事情太多了。
+I keep putting it off until the last minute.|我一直拖到最後一刻。
+Where did the day go?|今天怎麼一下就過了？
+I need to learn how to say no to people.|我需要學會拒絕別人。
+I'm trying to do one thing at a time.|我試著一次只做一件事。
+I make a to-do list every morning.|我每天早上都會列待辦清單。
+I spend way too much time scrolling on my phone.|我花太多時間在滑手機了。
+Let's focus on what really matters first.|我們先專注在真正重要的事上。
+If I get up an hour earlier, I can get so much done.|如果我早起一小時，我可以做好多事。
+Done is better than perfect.|完成比完美更重要。`],
+["自我懷疑",`What if I'm not good enough?|如果我不夠好怎麼辦？
+Everyone else seems to have it all figured out.|其他人好像都已經把人生想清楚了。
+I feel like I'm always one step behind.|我覺得我總是慢人家一步。
+Maybe I'm just not cut out for this.|也許我就是不適合做這個。
+You're way too hard on yourself.|你對自己太嚴苛了。
+Nobody really knows what they're doing.|其實沒有人真的知道自己在做什麼。
+Look how far you've come already.|看看你已經走了多遠。
+Comparing yourself to others never helps.|跟別人比較從來沒有幫助。
+It's okay to make mistakes while you're learning.|學習的過程中犯錯是可以的。
+I'm going to give myself a little more credit.|我要多肯定自己一點。`],
+["網購退貨",`I ordered this online, and it looks nothing like the picture.|我在網路上訂了這個，結果跟照片完全不一樣。
+The package was supposed to arrive three days ago.|包裹三天前就該到了。
+It says delivered, but there's nothing at my door.|上面寫已送達，但我門口什麼都沒有。
+I'd like to return this, please.|我想要退這個，麻煩你。
+Do I need the original receipt?|我需要原始收據嗎？
+It broke after just one week.|它才用一個禮拜就壞了。
+Can I get a refund instead of store credit?|我可以退錢而不是換購物金嗎？
+I'm never ordering from that website again.|我再也不在那個網站買東西了。
+I always read the reviews before I buy anything now.|我現在買東西前一定先看評價。
+I have a problem. I can't stop buying things online.|我有個問題，我停不了網購。`],
+["聊新聞：天氣環境",`This is the hottest summer I can remember.|這是我記憶中最熱的夏天。
+The weather has been so strange this year.|今年的天氣好奇怪。
+There was a huge typhoon warning on the news.|新聞上有很大的颱風警報。
+I'm trying to use less plastic.|我在試著少用塑膠。
+Do you bring your own bag when you go shopping?|你去買東西會自己帶袋子嗎？
+Some cities are banning plastic straws completely.|有些城市全面禁用塑膠吸管。
+Electric cars are getting more and more popular.|電動車越來越受歡迎了。
+I want to do my part, even if it's small.|我想盡一份力，就算很小也好。
+Everyone has to change a little for it to work.|每個人都要改變一點才會有效。
+I worry about the world our kids will live in.|我擔心我們孩子將來生活的世界。`]
+]},
+{lv:9, label:"中級 ⑨", cefr:"B2−", groups:[
+["反諷吐槽",`Oh great, another meeting. Just what I needed.|喔太好了，又一個會議，正是我需要的。
+Wow, you're early. Only forty minutes late this time.|哇，你好早喔，這次只遲到四十分鐘。
+Thanks for the help. Oh wait, you didn't help.|謝謝你的幫忙。喔等等，你根本沒幫忙。
+Sure, because that worked so well last time.|當然啊，因為上次效果超好的。
+Yeah, I'm sure he'll call. Any minute now.|對啊，我確定他會打來，隨時都會。
+Wow, subtle. Really subtle.|哇，好低調喔，真的好低調。（反諷）
+Don't worry, I love doing all the work myself.|別擔心，我超愛一個人做全部的事。
+What a surprise, the printer's broken again.|真意外啊，印表機又壞了。
+Oh, you cleaned? I didn't notice.|喔，你有打掃？我沒注意到耶。
+I'm kidding! Kind of.|開玩笑的啦！算是吧。`],
+["委婉批評",`I love the idea, but the timing might be a little off.|我很喜歡這個點子，但時機可能有點不對。
+It's not bad, it's just not really my style.|不是不好，只是不太是我的風格。
+Maybe we could look at it from a different angle.|也許我們可以從不同角度來看。
+I'm not sure that's the best way to put it.|我不確定那樣說是最好的方式。
+Could we tone it down just a little?|我們可以稍微收斂一點嗎？
+I think it could be even better if we cut this part.|我覺得如果刪掉這部分可以更好。
+I see what you were going for.|我知道你想表達什麼。
+It might come across the wrong way.|這樣可能會讓人誤會。
+Have you considered how she might feel about it?|你有想過她可能會有什麼感受嗎？
+I'm only saying this because I care.|我會這樣說是因為我在乎。`],
+["父母催婚",`So, when are you going to settle down?|所以，你什麼時候要安定下來？
+Mom, please don't start this again.|媽，拜託別又開始了。
+All my friends' kids are already married.|我朋友的小孩都已經結婚了。
+I'll get married when I find the right person.|等我找到對的人就會結婚。
+I'm happy with my life the way it is.|我對現在的生活很滿意。
+Your cousin has two kids already, you know.|你表妹已經有兩個小孩了，你知道嗎。
+Can we please talk about something else?|我們可以聊點別的嗎？
+I just want you to have someone to take care of you.|我只是希望有人能照顧你。
+I can take care of myself, I promise.|我可以照顧自己，我保證。
+I know you mean well, but it's my life.|我知道你是好意，但這是我的人生。`],
+["創業",`I'm thinking about quitting my job to start a business.|我在考慮辭職自己創業。
+It's risky, but I'd regret it if I didn't try.|這很冒險，但不試試看我會後悔。
+I've already been working on it on the side.|我已經利用下班時間在做了。
+The hardest part is getting the first customers.|最難的部分是找到第一批客人。
+I do everything myself right now, from sales to design.|我現在什麼都自己來，從銷售到設計。
+Some months are great and some months are scary.|有些月份很好，有些月份很可怕。
+I've learned more in one year than in ten years at my old job.|我一年學到的比在舊工作十年還多。
+Being your own boss sounds better than it is.|自己當老闆聽起來比實際上好。
+But I love that I'm building something of my own.|但我很喜歡我在建立屬於自己的東西。
+Slow progress is still progress.|進步再慢也是進步。`],
+["遠距離戀愛",`We've been doing long distance for six months.|我們遠距離已經六個月了。
+The time difference makes it really hard.|時差讓它變得很難。
+We video chat every night before bed.|我們每天睡前都視訊。
+I miss just being able to hold your hand.|我好想念可以牽你的手。
+Counting down the days until I see you.|我在倒數見到你的日子。
+Sometimes I wonder if it's worth it.|有時候我會懷疑這樣值不值得。
+Trust is everything when you're this far apart.|距離這麼遠的時候，信任就是一切。
+One of us is going to have to move eventually.|最後總有一個人得搬過去。
+Every goodbye at the airport breaks my heart.|每次在機場道別都讓我心碎。
+But you're worth every mile.|但你值得我走這麼遠。`],
+["急事求救",`I need you to come over right now. It's an emergency.|我需要你現在馬上過來，這是緊急狀況。
+Don't panic, but there's water all over the kitchen floor.|別慌，但廚房地板到處都是水。
+I think I left the stove on, and I'm already at the airport.|我好像沒關爐子，而我已經在機場了。
+My boss wants the report in an hour, and I haven't started.|我老闆一個小時後要報告，我還沒開始。
+Can you pick up my son from school? I'm stuck in traffic.|你可以幫我去學校接我兒子嗎？我塞在路上。
+I just backed into someone's car.|我剛剛倒車撞到別人的車。
+Okay, take a deep breath and tell me what happened.|好，深呼吸，告訴我發生了什麼事。
+Stay where you are, I'm on my way.|待在原地，我馬上過去。
+We'll figure it out together, one step at a time.|我們一起一步一步想辦法。
+You literally saved my life today.|你今天真的救了我一命。`],
+["理財",`I finally started saving for retirement.|我終於開始存退休金了。
+I've been tracking every dollar I spend.|我一直在記錄我花的每一塊錢。
+I wish someone had taught me about money when I was young.|真希望我年輕時有人教我理財。
+Don't put all your eggs in one basket.|不要把所有雞蛋放在同一個籃子裡。
+It's important to have some emergency savings.|有一些緊急預備金很重要。
+I'm trying to pay off my debt before I buy anything big.|我想在買大東西之前先把債還清。
+Investing scares me because I don't understand it.|投資讓我害怕，因為我不懂。
+Start small and learn as you go.|從小額開始，邊做邊學。
+Nobody gets rich overnight.|沒有人一夜致富。
+The best time to start was years ago. The next best time is now.|最好的開始時機是好幾年前，第二好的時機就是現在。`],
+["生活壓力",`I feel like I'm being pulled in a hundred directions.|我覺得自己被往一百個方向拉扯。
+I haven't had a day off in weeks.|我好幾個禮拜沒休假了。
+I can't remember the last time I really relaxed.|我想不起來上次真正放鬆是什麼時候。
+I keep waking up at three in the morning.|我一直在凌晨三點醒來。
+I just need everyone to leave me alone for one day.|我只需要所有人讓我清靜一天。
+It's okay to take a step back sometimes.|有時候退一步沒關係的。
+You can't pour from an empty cup.|你自己都空了，就沒辦法給別人。
+Let's turn our phones off and go for a walk.|我們把手機關掉去散個步吧。
+I'm learning to put myself first sometimes.|我在學著有時候把自己放在第一位。
+Tomorrow is a new day.|明天又是新的一天。`],
+["社群媒體",`Everyone's life looks perfect on Instagram.|每個人的生活在 IG 上看起來都很完美。
+I deleted the app for a week, and I felt so much better.|我把 App 刪掉一個禮拜，感覺好多了。
+Did you see what she posted last night?|你有看到她昨晚 po 了什麼嗎？
+That video went viral overnight.|那支影片一夜爆紅。
+I spend hours scrolling and don't even enjoy it.|我滑好幾個小時，卻一點都不享受。
+Don't believe everything you see online.|別相信你在網路上看到的一切。
+Why didn't you like my post?|你為什麼沒按我貼文讚？
+I only post the good stuff, just like everyone else.|我只 po 好的一面，就跟大家一樣。
+I'm trying to share more real moments.|我在試著分享更多真實的時刻。
+Social media is great for business, but it's exhausting.|社群媒體對做生意很好，但很累人。`],
+["聊新聞：健康",`I read a study saying most people don't sleep enough.|我讀到一份研究說大部分人睡眠不足。
+Apparently, walking every day can really help your heart.|聽說每天走路對心臟真的很有幫助。
+There's a lot of flu going around right now.|現在流感很多。
+They're saying sitting too much is the new smoking.|他們說久坐是新的抽菸。
+Mental health is finally getting more attention.|心理健康終於得到更多關注了。
+It's good that people are talking about it openly now.|現在大家能公開談論這件事很好。
+New treatments are coming out all the time.|新的療法一直不斷推出。
+I always check where health news comes from.|我都會確認健康新聞的來源。
+You can't believe every headline you read.|你不能相信你看到的每個標題。
+In the end, the basics still matter the most.|說到底，基本功還是最重要。`]
+]},
+{lv:10, label:"中級 ⑩", cefr:"B2−", groups:[
+["假如當初",`If I had taken that job, I'd be living in New York now.|如果我當初接了那份工作，我現在就住在紐約了。
+I would have called you if I'd known you were in town.|如果我知道你在城裡，我就會打給你了。
+If we hadn't missed the train, we never would've met.|如果我們沒錯過那班火車，我們就永遠不會認識了。
+I wish I'd spent more time with my dad.|真希望我當初多花點時間陪我爸。
+Things might have turned out differently.|事情可能會有不同的結果。
+I should've trusted my gut from the beginning.|我從一開始就該相信我的直覺。
+If only I'd said something sooner.|要是我早點說出來就好了。
+No point in thinking about what could've been.|想那些「本來可能怎樣」沒什麼意義。
+Everything happened the way it was supposed to.|一切都照著該發生的方式發生了。
+I wouldn't change a thing, actually.|其實，我什麼都不會改。`],
+["細膩表達情緒",`I'm not angry, I'm just really hurt.|我不是生氣，我只是真的很受傷。
+I feel like I've been carrying this for a long time.|我覺得我已經背著這個很久了。
+It means a lot that you'd say that.|你會這樣說，對我意義重大。
+I'm a little overwhelmed, to be honest.|老實說，我有點不知所措。
+I didn't realize how much I needed to hear that.|我沒發現我有多需要聽到那句話。
+It's bittersweet, you know?|有種苦樂參半的感覺，你懂嗎？
+I'm proud of you, but I'm going to miss you so much.|我以你為榮，但我會好想你。
+Part of me is relieved, and part of me is terrified.|我一部分鬆了口氣，一部分又超害怕。
+I'm still processing everything.|我還在消化這一切。
+Thank you for letting me be honest with you.|謝謝你讓我能對你說真心話。`],
+["幫朋友出主意",`Okay, let's think this through together.|好，我們一起好好想一想。
+What's the worst-case scenario here?|最糟的情況會是什麼？
+And how likely is that to actually happen?|那真的發生的可能性有多高？
+What would you tell me if I were in your situation?|如果我在你的處境，你會跟我說什麼？
+I think you already know what you want to do.|我覺得你其實已經知道自己想怎麼做了。
+You don't have to decide everything tonight.|你不用今晚就決定所有事。
+Write down the pros and cons and sleep on it.|把優缺點寫下來，睡一覺再說。
+Whatever you choose, it's not the end of the road.|不管你選什麼，都不是路的盡頭。
+At least you'll know you tried.|至少你會知道自己試過了。
+I'll be here no matter how it turns out.|不管結果如何，我都會在。`],
+["談條件",`I'm interested, but the price is a bit high for me.|我有興趣，但價格對我來說有點高。
+Is there any room for negotiation?|有談的空間嗎？
+What if I paid for the whole year upfront?|如果我一次付清一整年呢？
+I've seen it cheaper somewhere else.|我在別的地方看到更便宜的。
+Could you throw in free shipping?|可以加送免運嗎？
+Let's meet in the middle.|我們各退一步吧。
+That's my final offer.|這是我最後的出價。
+I need some time to think it over.|我需要一點時間考慮。
+I'm willing to walk away if it doesn't work for both of us.|如果對雙方都不合適，我願意放棄。
+Okay, I think we have a deal.|好，我想我們成交了。`],
+["人際界線",`I need to set some boundaries with my family.|我需要跟家人劃清一些界線。
+I'm not available after nine at night.|晚上九點以後我就不接受聯絡了。
+I care about you, but I can't fix this for you.|我在乎你，但我沒辦法幫你解決這件事。
+Please don't comment on what I eat.|請不要對我吃什麼發表意見。
+I'm not comfortable lending money to friends anymore.|我不再想借錢給朋友了。
+Saying no doesn't make me a bad person.|拒絕不代表我是壞人。
+I need you to respect my decision.|我需要你尊重我的決定。
+It's not personal, I just need some space.|這不是針對你，我只是需要一點空間。
+The people who really care will understand.|真正在乎你的人會理解的。
+Protecting my peace is a priority now.|守護自己的平靜現在是我的優先事項。`],
+["人生轉折",`That was the moment everything changed for me.|那一刻起，我的一切都改變了。
+I had to start over from scratch.|我得從零開始。
+It was the hardest year of my life.|那是我人生中最艱難的一年。
+I didn't know how strong I was until I had no choice.|直到別無選擇，我才知道自己有多堅強。
+Looking back, I'm grateful it happened.|回頭看，我很感謝它發生了。
+It taught me who my real friends were.|它讓我知道誰才是真正的朋友。
+I stopped caring about what other people think.|我不再在乎別人怎麼想了。
+Sometimes losing everything is how you find yourself.|有時候失去一切，才找到真正的自己。
+I'm a completely different person now.|我現在是個完全不同的人了。
+And honestly, I like who I've become.|而且老實說，我喜歡現在的自己。`],
+["文化與旅行",`Traveling alone was the best decision I ever made.|一個人旅行是我做過最好的決定。
+You learn so much about yourself on the road.|在旅途中你會更了解自己。
+I always try to learn a few words of the local language.|我都會試著學幾句當地的話。
+People were so much friendlier than I expected.|當地人比我想像的友善多了。
+I tried food I'd never even heard of before.|我吃了很多以前連聽都沒聽過的食物。
+It completely changed how I see the world.|它完全改變了我看世界的方式。
+I felt like a total outsider at first.|一開始我覺得自己完全是個局外人。
+Getting lost is part of the adventure.|迷路也是冒險的一部分。
+I came home with a lot of stories and very little money.|我帶著一堆故事和很少的錢回家。
+Where should we go next?|我們下一站要去哪？`],
+["讀書學習",`I'm learning English so I can travel on my own.|我在學英文，這樣我就能自己去旅行。
+The hardest part is speaking without thinking too much.|最難的是不要想太多直接開口。
+I understand a lot more than I can say.|我聽得懂的比我能說的多很多。
+Watching shows in English really helps.|看英文影集真的很有幫助。
+I try to practice a little every single day.|我每天都試著練習一點。
+I used to be so afraid of making mistakes.|我以前好怕犯錯。
+Now I just say it, and I fix it later.|現在我就直接說，之後再修正。
+You're never too old to learn something new.|學新東西永遠不嫌老。
+I can't believe how much I've improved.|真不敢相信我進步了這麼多。
+Consistency matters more than talent.|持之以恆比天分更重要。`],
+["討論劇情",`I can't believe they ended the season on a cliffhanger.|真不敢相信他們這一季結束在懸念上。
+I saw that plot twist coming from a mile away.|那個劇情轉折我老早就猜到了。
+Their relationship is so on-and-off, it's exhausting.|他們的關係分分合合，看得好累。
+Honestly, I'm rooting for the two of them to end up together.|老實說，我希望他們兩個最後能在一起。
+The writers totally ruined that character.|編劇完全毀了那個角色。
+I think the first season is still the best.|我覺得第一季還是最好看。
+It's funny because it's so true to real life.|它好笑是因為它太真實了。
+I've watched the whole series at least three times.|整部影集我至少看了三遍。
+Every time I'm sad, I put on an old episode.|每次我難過，就會放一集舊的來看。
+It feels like hanging out with old friends.|感覺就像跟老朋友聚在一起。`],
+["聊新聞：工作趨勢",`More and more people are working from home now.|現在越來越多人在家工作了。
+Some companies want everyone back in the office.|有些公司要所有人回辦公室。
+I'm way more productive when I work remotely.|我遠距工作的時候效率高多了。
+But I do miss chatting with coworkers.|但我確實很想念跟同事聊天。
+Lots of people are starting side businesses online.|很多人開始在網路上經營副業。
+Young people don't stay at one company for long anymore.|年輕人不再在一間公司待很久了。
+Companies are using AI to screen job applications.|公司開始用 AI 篩選求職申請。
+You have to keep learning new skills to stay relevant.|你得不斷學新技能才不會被淘汰。
+A four-day work week sounds like a dream.|一週工作四天聽起來像夢一樣。
+I think the way we work is changing forever.|我覺得我們的工作方式正在永遠地改變。`]
+]}
+);
+
+LEVEL_DATA.push(
+{lv:11, label:"中高級 ①", cefr:"B2", groups:[
+["深夜談心",`I've never really told anyone this before.|這件事我從來沒真正告訴過任何人。
+Sometimes I feel like I'm just pretending to have it all together.|有時候我覺得我只是假裝自己一切都很好。
+It's easier to talk about this when it's dark and quiet.|在又暗又安靜的時候比較容易聊這些。
+Do you ever feel like life is moving too fast?|你會不會覺得人生走得太快了？
+I keep wondering whether I made the right choices.|我一直在想我是不是做了對的選擇。
+You're the only one who doesn't make me feel judged.|你是唯一不會讓我覺得被批判的人。
+I think I've been lonely for a long time without realizing it.|我想我孤單很久了，只是自己沒發現。
+Thanks for staying up with me. I really needed this.|謝謝你陪我熬夜，我真的很需要這個。
+We should talk like this more often.|我們應該更常這樣聊天。
+Okay, now I'm actually tired. Goodnight.|好，現在我真的累了，晚安。`],
+["職場政治",`He's been taking credit for my work for months.|他已經搶我的功勞好幾個月了。
+I need to find a way to bring it up without sounding petty.|我得想辦法提出來，又不會顯得小氣。
+Make sure you get everything in writing.|確保每件事都有書面紀錄。
+She's nice to your face, but watch what she says behind your back.|她當面對你很好，但小心她背後說什麼。
+I'm not going to play those games.|我不會去玩那些把戲。
+Sometimes you have to pick your battles.|有時候你得選擇該打哪場仗。
+It's not what you know, it's who you know.|重要的不是你懂什麼，而是你認識誰。
+I'd rather be respected than liked.|我寧願被尊重，也不要只是被喜歡。
+Let's keep this conversation between the two of us.|這段對話就我們兩個知道就好。
+At the end of the day, the results speak for themselves.|說到底，成果自己會說話。`],
+["感情進退",`I feel like we want different things right now.|我覺得我們現在想要的東西不一樣。
+I don't know where this is going, and that scares me.|我不知道這段關係會走向哪裡，這讓我害怕。
+Are we exclusive, or are we still just seeing where it goes?|我們是認真交往，還是還在看看發展？
+I'm not asking you to propose, I just want to know you're serious.|我不是要你求婚，我只是想知道你是認真的。
+Every time we get close, you pull away.|每次我們一靠近，你就退開。
+I need someone who shows up, not someone who just says the right things.|我需要的是會出現的人，不是只會說好聽話的人。
+Maybe we're better off as friends.|也許我們當朋友比較好。
+I'm willing to work on this if you are.|如果你願意，我也願意一起努力。
+Let's stop overthinking it and just enjoy being together.|我們別想太多了，好好享受在一起吧。
+Whatever happens, I don't regret meeting you.|不管發生什麼，我都不後悔認識你。`],
+["鄰居問題",`Our new neighbors have parties every single weekend.|我們的新鄰居每個週末都在開派對。
+I've asked them nicely twice, and nothing has changed.|我已經好好地跟他們說過兩次了，什麼都沒改變。
+Their dog barks all day while they're at work.|他們上班的時候，他們的狗整天都在叫。
+Somebody keeps parking in my spot.|有人一直停在我的車位。
+I'd rather not complain to the building manager, but I might have to.|我不太想去跟管理員投訴，但我可能不得不。
+Maybe they just don't realize how thin the walls are.|也許他們只是沒發現牆有多薄。
+I left a polite note on their door.|我在他們門上留了一張很客氣的紙條。
+It turns out they're actually really sweet.|結果他們其實人很好。
+They invited us over for dinner to apologize.|他們邀我們去吃晚餐來道歉。
+Now we're kind of friends. Who would've guessed?|現在我們有點算是朋友了，誰想得到？`],
+["健康檢查",`My doctor wants me to get some tests done.|我的醫生要我去做一些檢查。
+I've been putting off my check-up for way too long.|我拖延健康檢查太久了。
+I'm trying not to worry until I know more.|在知道更多之前，我試著不要擔心。
+The results came back, and everything looks normal.|結果出來了，一切看起來都正常。
+I'm so relieved I could cry.|我鬆了一口氣，鬆到快哭了。
+It's a wake-up call to take better care of myself.|這是一記警鐘，提醒我要好好照顧自己。
+I've started paying more attention to how I sleep and eat.|我開始更注意自己的睡眠和飲食。
+You only get one body, so you have to look after it.|你只有一個身體，所以要好好照顧它。
+Getting older isn't easy, but it beats the alternative.|變老不容易，但總比另一個選擇好。
+Let's make a deal to get our check-ups every year.|我們約好每年都去做健康檢查吧。`],
+["說服老闆",`I'd like to propose a different approach to this project.|我想對這個專案提出一個不同的做法。
+I've put together some numbers to back it up.|我整理了一些數據來支持這個想法。
+If we try it for one month, we'll know if it works.|如果我們試一個月，就會知道有沒有效。
+The risk is low, and the upside could be huge.|風險很低，但好處可能很大。
+Our competitors are already doing something similar.|我們的競爭對手已經在做類似的事了。
+I'm happy to take responsibility for the results.|我很樂意為結果負責。
+What would it take to get your approval?|要怎麼樣才能得到您的同意？
+I understand your concerns, and here's how we can address them.|我理解您的顧慮，這是我們可以處理的方式。
+Can we revisit this at the end of the quarter?|我們可以在這一季結束時再討論嗎？
+Thanks for hearing me out. I really appreciate it.|謝謝您聽我說完，我很感激。`],
+["朋友變了",`She's changed so much since she started dating him.|她跟他交往之後變了好多。
+We used to talk every day, and now I barely hear from her.|我們以前每天聊天，現在我幾乎沒她的消息。
+I don't want to be the friend who says I told you so.|我不想當那個說「我早就說過了」的朋友。
+Maybe we just grew in different directions.|也許我們只是往不同的方向成長了。
+It hurts more than a breakup, honestly.|老實說，這比分手還痛。
+I miss who we used to be together.|我懷念我們以前在一起的樣子。
+Should I say something, or just let it go?|我應該說點什麼，還是就算了？
+People come into your life for a reason, and some only for a season.|人來到你生命中都有原因，有些只是陪你一段時間。
+I'll always be here if she needs me.|如果她需要我，我永遠都在。
+I guess that's just part of growing up.|我想這就是長大的一部分吧。`],
+["買房租房",`We've been looking at houses for months.|我們看房子看了好幾個月了。
+Everything in our price range needs a ton of work.|我們預算內的房子都需要大翻修。
+Is it smarter to rent or to buy right now?|現在租房比較聰明還是買房比較聰明？
+The mortgage would be more than I pay in rent.|房貸會比我現在付的房租還多。
+I love the neighborhood, but the commute would be brutal.|我很喜歡那個社區，但通勤會很辛苦。
+We put in an offer, but someone outbid us.|我們出價了，但有人出得比我們高。
+I'm not going to rush into the biggest decision of my life.|我不會匆忙做出人生中最大的決定。
+Renting gives you a lot more freedom.|租房給你更多自由。
+Owning a home is great until something breaks.|擁有一間房子很棒，直到有東西壞掉。
+Wherever we end up, it'll feel like home.|不管最後住哪裡，都會有家的感覺。`],
+["講道理",`Let's look at the facts before we get upset.|在生氣之前，我們先看看事實。
+That's a fair point, but it doesn't change the bigger picture.|那是個合理的觀點，但它改變不了整體情況。
+You're assuming the worst without any proof.|你沒有任何證據就往最壞的方向想。
+I'm not saying it's impossible, just unlikely.|我不是說不可能，只是可能性不高。
+We're both saying the same thing in different ways.|我們其實是用不同方式說同一件事。
+Can we separate how we feel from what actually happened?|我們可以把感覺和實際發生的事分開來看嗎？
+I think we're getting off track.|我覺得我們離題了。
+Let's go back to what we can actually control.|我們回到我們真正能掌控的事情上吧。
+I respect your opinion, even though I see it differently.|我尊重你的意見，雖然我的看法不同。
+So, what's the next step?|那麼，下一步是什麼？`],
+["聊新聞：AI 與生活",`AI is changing the way people work faster than anyone expected.|AI 改變人們工作方式的速度比任何人預期的都快。
+I use it every day now, mostly to save time.|我現在每天都用，主要是為了省時間。
+Some jobs will disappear, but new ones will be created.|有些工作會消失，但也會有新工作出現。
+The key is learning how to work alongside it.|關鍵在於學會跟它一起工作。
+I worry about kids relying on it too much at school.|我擔心孩子在學校太依賴它。
+It's only as good as the person using it.|它的好壞取決於使用它的人。
+There are still a lot of questions about privacy.|在隱私方面還有很多問題。
+I don't think it can replace real human connection.|我不認為它能取代真正的人與人之間的連結。
+Ten years from now, this will all seem completely normal.|十年後，這一切看起來都會很正常。
+Honestly, it's both exciting and a little unsettling.|老實說，這既令人興奮又有點讓人不安。`]
+]},
+{lv:12, label:"中高級 ②", cefr:"B2", groups:[
+["微妙暗示",`I'm not saying anything. I'm just saying.|我什麼都沒說喔，我只是說說而已。
+Let's just say it didn't go exactly as planned.|這麼說吧，事情沒有完全照計畫進行。
+I'll let you draw your own conclusions.|你自己判斷吧。
+He's... interesting. That's the nicest word I can think of.|他……很特別。這是我能想到最客氣的形容詞了。
+You might want to check your phone.|你可能會想看一下你的手機。
+Funny how she always shows up right when the food arrives.|說也奇怪，她總是在食物上桌時剛好出現。
+I'd think twice before saying that to her.|跟她說那句話之前我會三思。
+Not that it's any of my business, but...|雖然這不關我的事，但是……
+Read between the lines.|你要讀懂弦外之音。
+Let's just say I owe you one.|這麼說吧，我欠你一次。`],
+["職涯轉換",`I've been in the same job for ten years, and I'm ready for something new.|我做同一份工作十年了，我準備好嘗試新東西。
+It's scary to start over in a completely different field.|在一個完全不同的領域重新開始很可怕。
+I'm taking night classes to build up my skills.|我在上夜間課程來培養技能。
+I'd rather take a pay cut than be miserable every day.|我寧願減薪，也不要每天都很痛苦。
+Everyone thinks I'm crazy for leaving a stable job.|大家都覺得我離開穩定的工作很瘋狂。
+My experience will still be useful, just in a different way.|我的經驗還是有用，只是用不同的方式。
+I'm starting at the bottom again, but I'm learning so fast.|我又從最底層開始，但我學得超快。
+I finally feel excited about Monday mornings.|我終於對星期一早上感到期待了。
+It's never too late to change direction.|改變方向永遠不嫌晚。
+The only thing I regret is not doing it sooner.|我唯一後悔的是沒有早點這麼做。`],
+["家庭衝突",`Every holiday turns into the same argument.|每個節日都會變成同一場爭吵。
+My brother and I haven't spoken in two years.|我跟我哥兩年沒說話了。
+I love my parents, but they can be exhausting.|我愛我爸媽，但他們有時候很讓人疲憊。
+They still treat me like I'm sixteen.|他們還是把我當十六歲小孩看待。
+I'm tired of always being the peacemaker.|我受夠了永遠當和事佬。
+Can we please get through one dinner without politics?|我們可以好好吃完一頓飯不聊政治嗎？
+I think it's time someone said what everyone's thinking.|我想是時候有人把大家心裡想的說出來了。
+Families are complicated, but they're still family.|家人很複雜，但他們終究是家人。
+I'm trying to forgive, even if I can't forget.|就算忘不了，我也在試著原諒。
+Maybe this year will be different.|也許今年會不一樣。`],
+["訂餐廳抱怨",`We've been waiting forty-five minutes for our food.|我們的餐點已經等了四十五分鐘。
+I'm sorry, but this steak is completely overcooked.|抱歉，這塊牛排完全煮過頭了。
+I specifically asked for no onions.|我特別說了不要洋蔥。
+I'd like to speak with the manager, please.|我想跟經理談談，麻煩你。
+I don't want to make a scene, but this isn't acceptable.|我不想鬧場，但這是不能接受的。
+Could we get this taken off the bill?|這個可以從帳單上扣掉嗎？
+The service tonight has been really disappointing.|今晚的服務真的很讓人失望。
+To be fair, they seem really short-staffed.|公平地說，他們看起來人手很不足。
+They comped our dessert, which was nice of them.|他們招待了我們的甜點，滿貼心的。
+I'll give them another chance, but not anytime soon.|我會再給他們一次機會，但不會很快。`],
+["自我成長",`I've been working on being more patient with people.|我一直在努力對人更有耐心。
+I used to get defensive about everything.|我以前對每件事都很防衛。
+Therapy has helped me understand myself a lot better.|諮商幫助我更了解自己。
+I'm learning that it's okay not to be perfect.|我在學習不完美也沒關係。
+Growth is uncomfortable, but staying the same is worse.|成長很不舒服，但停在原地更糟。
+I journal every morning to clear my head.|我每天早上寫日記來整理思緒。
+I've stopped trying to please everyone.|我不再試圖討好所有人了。
+I'm proud of how far I've come, even if I'm not there yet.|就算還沒到終點，我也為自己走了這麼遠感到驕傲。
+Small habits really do add up over time.|小習慣真的會隨著時間累積起來。
+I'm becoming the person I always wanted to be.|我正在成為我一直想成為的人。`],
+["幫忙相親",`I know someone who would be perfect for you.|我認識一個非常適合你的人。
+Just meet him for coffee. What's the harm?|就跟他喝杯咖啡，又不會怎樣。
+Please don't set me up with anyone else.|拜託不要再幫我介紹任何人了。
+Last time you set me up, he talked about his ex all night.|上次你幫我介紹的那個人，整晚都在講他前任。
+This one's different, I promise.|這次的不一樣，我保證。
+He's funny, smart, and he loves cats.|他很幽默、很聰明，而且他愛貓。
+What's the catch?|有什麼問題嗎？（一定有陷阱吧）
+Okay, fine, one drink. But if it's a disaster, you owe me.|好啦，一杯就好。但如果很慘，你欠我一次。
+So, how did it go? I want every detail!|所以怎麼樣？我要知道每個細節！
+Okay, you were right. I'm seeing him again on Friday.|好吧，你是對的。我星期五還要跟他見面。`],
+["守住承諾",`I gave you my word, and I'm going to keep it.|我答應過你，我就會做到。
+You promised you'd be there, and you didn't show up.|你答應會到的，結果你沒出現。
+I hate letting people down.|我討厭讓別人失望。
+Don't make promises you can't keep.|不要做你做不到的承諾。
+I'm sorry, something came up that I couldn't control.|抱歉，發生了我無法控制的事。
+That's the third time this month.|這已經是這個月第三次了。
+Actions speak louder than words.|行動勝於言語。
+I'll make it up to you, and this time I mean it.|我會補償你的，這次我是認真的。
+Trust takes years to build and seconds to break.|信任要花好幾年建立，卻幾秒就能毀掉。
+I'm going to prove that you can count on me.|我會證明你可以依靠我。`],
+["退休規劃",`My parents are about to retire, and they're nervous.|我爸媽快退休了，他們很緊張。
+Have you thought about how much you'll need to retire?|你有想過退休需要多少錢嗎？
+I want to retire early, but I'm not sure it's realistic.|我想提早退休，但我不確定這實不實際。
+The earlier you start saving, the easier it gets.|越早開始存錢就越輕鬆。
+I'd love to spend my retirement traveling.|我很想把退休生活花在旅行上。
+Some people go back to work because they get bored.|有些人退休後又回去工作，因為太無聊了。
+Health is just as important as money when you retire.|退休的時候，健康跟錢一樣重要。
+I want to stay active and keep learning new things.|我想保持活力，持續學習新東西。
+Retirement isn't the end, it's a new chapter.|退休不是結束，而是新的篇章。
+I just hope I'll have someone to share it with.|我只希望到時候有人能一起分享。`],
+["接受讚美",`Thank you, that's really kind of you to say.|謝謝你，你這樣說真好。
+Oh, stop. You're going to make me blush.|喔，別說了，你會讓我臉紅。
+I worked really hard on it, so that means a lot.|我真的很努力做這個，所以這對我意義重大。
+I can't take all the credit. It was a team effort.|功勞不能都算我的，這是團隊努力的成果。
+Honestly, I wasn't sure how it would turn out.|老實說，我不確定結果會怎麼樣。
+You just made my whole week.|你讓我這整個禮拜都很開心。
+Coming from you, that's a huge compliment.|從你口中說出來，這是很大的讚美。
+I'm still learning, but thank you.|我還在學習，但謝謝你。
+I'll take it!|那我就收下了！
+I really appreciate you noticing.|真的很謝謝你有注意到。`],
+["聊新聞：房價",`Housing prices in big cities are completely out of control.|大城市的房價完全失控了。
+A lot of young people have given up on buying a home.|很多年輕人已經放棄買房了。
+Some are moving to smaller towns to save money.|有些人搬到小城鎮去省錢。
+Working from home has made that a lot easier.|在家工作讓這件事變得容易多了。
+Rents keep climbing faster than salaries.|房租上漲的速度一直比薪水快。
+Some people are living with their parents into their thirties.|有些人到三十幾歲還跟爸媽住。
+There's no shame in that, given the situation.|在這種情況下，那沒什麼好丟臉的。
+The government says it's building more affordable housing.|政府說正在蓋更多平價住宅。
+I'll believe it when I see it.|等我親眼看到再說吧。
+Do you think prices will ever come back down?|你覺得房價有一天會降下來嗎？`]
+]}
+);
+
+LEVEL_DATA.push(
+{lv:13, label:"中高級 ③", cefr:"B2", groups:[
+["客訴應對",`I understand your frustration, and I'd like to help fix this.|我理解您的不滿，我想幫忙解決這個問題。
+Could you walk me through exactly what happened?|可以請您詳細說明一下發生了什麼事嗎？
+I've been a loyal customer for years, and this is how I'm treated?|我當了好幾年的忠實顧客，結果就被這樣對待？
+Let me see what I can do on my end.|讓我看看我這邊能做些什麼。
+I'm afraid that's against our policy, but here's what I can offer.|恐怕那違反我們的規定，但我可以提供這個方案。
+That's not good enough. I want a full refund.|那不夠，我要全額退款。
+I'll escalate this to my supervisor right away.|我會馬上把這件事轉給我的主管。
+I appreciate your patience while we sort this out.|感謝您在我們處理期間的耐心。
+We've credited your account as an apology.|我們已經在您的帳戶加值作為致歉。
+Thank you for actually listening. That's all I wanted.|謝謝你真的有在聽，我要的就只是這樣。`],
+["分享好消息",`I've been dying to tell you something all day.|我一整天都超想告訴你一件事。
+Okay, sit down. You're not going to believe this.|好，坐下，你不會相信的。
+I got in! They accepted me into the program!|我上了！他們錄取我進那個課程了！
+I didn't want to say anything until it was official.|在正式確定之前我不想說。
+I've been working toward this for so long.|我為了這個努力了好久。
+You're the first person I wanted to call.|你是我第一個想打電話告訴的人。
+I keep reading the email over and over to make sure it's real.|我一直重看那封信，確認是真的。
+We have to celebrate this weekend, my treat.|我們這週末一定要慶祝，我請客。
+I couldn't have done it without your encouragement.|沒有你的鼓勵我做不到。
+Honestly, I'm still in shock.|老實說，我到現在還不敢相信。`],
+["失眠焦慮",`I've been lying awake every night replaying conversations in my head.|我每晚都躺著睡不著，腦中一直重播那些對話。
+My mind just won't shut off.|我的腦袋就是停不下來。
+I worry about things that probably won't even happen.|我會擔心一些可能根本不會發生的事。
+Have you tried putting your phone away an hour before bed?|你試過睡前一小時把手機收起來嗎？
+Writing down what's bothering me sometimes helps.|把困擾我的事寫下來有時候有幫助。
+I'm running on about four hours of sleep.|我大概只睡了四個小時在撐。
+Everything feels harder when you're exhausted.|累的時候每件事都覺得更難。
+It might be worth talking to someone about it.|也許值得找個人聊聊這件事。
+I'm trying breathing exercises, and they actually work a little.|我在試呼吸練習，真的有一點效果。
+Tonight I'm going to bed early, no matter what.|今晚不管怎樣我都要早點睡。`],
+["拒絕加班",`I'd love to help, but I already have plans tonight.|我很想幫忙，但我今晚已經有安排了。
+I've stayed late every night this week.|我這禮拜每天都加班到很晚。
+Is this something that really can't wait until tomorrow?|這真的不能等到明天嗎？
+I can work on it first thing in the morning.|我明天一早就可以處理。
+I need to protect my time outside of work.|我需要守護我下班後的時間。
+If it's urgent, maybe someone else could take the first part.|如果很急，也許可以請別人先處理第一部分。
+I'm happy to go the extra mile when it's truly necessary.|真正需要的時候，我很樂意多付出一些。
+But this is becoming a habit, and that's not sustainable.|但這已經變成常態了，這樣撐不久。
+Could we talk about how the workload is being divided?|我們可以談談工作量是怎麼分配的嗎？
+I'll get it done, but I'm leaving at six today.|我會做完，但我今天六點要走。`],
+["回憶童年",`When I was a kid, we didn't have much, but we were happy.|我小時候家裡沒什麼錢，但我們很快樂。
+My grandmother used to tell me stories every night.|我奶奶以前每天晚上都會講故事給我聽。
+We'd play outside until the streetlights came on.|我們會在外面玩到路燈亮起來。
+I still remember the smell of her kitchen.|我到現在還記得她廚房的味道。
+I was so shy that I barely talked to anyone at school.|我那時候很害羞，在學校幾乎不跟任何人說話。
+My dad worked two jobs so we could go to school.|我爸做兩份工作讓我們可以上學。
+I didn't realize how much they sacrificed until I grew up.|直到長大我才明白他們犧牲了多少。
+Those summers felt like they lasted forever.|那些夏天感覺好像永遠過不完。
+I wish I could thank them properly now.|真希望我現在能好好謝謝他們。
+I want my kids to have memories like that too.|我希望我的孩子也能有那樣的回憶。`],
+["朋友借錢",`I hate to ask, but could you lend me some money until next month?|我很不想開口，但你可以借我一點錢到下個月嗎？
+How much are we talking about?|你說的是多少錢？
+I'll pay you back as soon as I get paid, I promise.|我一領到薪水就馬上還你，我保證。
+I'm happy to help, but I need it back by the end of the month.|我很樂意幫忙，但我月底前需要拿回來。
+You still owe me from last time, remember?|你上次欠的還沒還，記得嗎？
+Money can really ruin friendships if you're not careful.|如果不小心，錢真的會毀掉友誼。
+I'd rather give you a smaller amount than lend you a big one.|我寧願送你少一點，也不要借你一大筆。
+Let's write it down, just so we're both clear.|我們寫下來吧，這樣彼此都清楚。
+Thanks for trusting me. I won't let you down.|謝謝你信任我，我不會讓你失望的。
+Here's the money I owe you, with a little extra for being so patient.|這是我欠你的錢，多給一點謝謝你這麼有耐心。`],
+["咖啡廳偶遇",`Oh my gosh, is that you? It's been years!|天啊，是你嗎？好多年沒見了！
+I almost didn't recognize you with short hair.|你剪短頭髮我差點認不出來。
+What are you doing in this part of town?|你怎麼會跑來這一帶？
+Do you have a minute to sit down and catch up?|你有空坐下來聊一下嗎？
+So much has changed since we last saw each other.|從我們上次見面到現在變了好多。
+Are you still working at the same place?|你還在同一個地方工作嗎？
+We really should keep in touch this time.|這次我們真的應該保持聯絡。
+Let me give you my new number.|我給你我的新號碼。
+It's funny how you run into people when you least expect it.|說也奇怪，總是在最意想不到的時候遇到人。
+This made my whole day. Let's not wait another five years.|這讓我一整天都好開心，我們別再等五年了。`],
+["做家事分工",`I feel like I'm the only one who ever cleans around here.|我覺得這裡只有我在打掃。
+It's not that I don't want to help, I just don't notice the mess.|不是我不想幫忙，我只是沒注意到很亂。
+Let's divide things up so it's fair.|我們分工吧，這樣比較公平。
+I'll cook if you do the dishes.|你洗碗的話我就煮飯。
+I hate doing laundry more than anything.|我最討厭洗衣服了。
+Could you at least put your clothes in the hamper?|你可以至少把衣服丟進洗衣籃嗎？
+I don't need you to be perfect, I just need you to try.|我不需要你完美，我只需要你願意努力。
+Let's set a timer and clean together for twenty minutes.|我們設個計時器，一起打掃二十分鐘。
+It goes so much faster when we both do it.|兩個人一起做快多了。
+Okay, the place looks amazing. Let's order takeout.|好，家裡看起來超棒，我們叫外送吧。`],
+["面對批評",`That's hard to hear, but I appreciate your honesty.|這很難聽進去，但我感謝你的誠實。
+I didn't realize I was coming across that way.|我沒發現我給人那樣的感覺。
+Can you give me a specific example?|你可以給我一個具體的例子嗎？
+I'm not trying to make excuses, I just want to explain.|我不是在找藉口，我只是想解釋。
+I need a little time to think about what you said.|我需要一點時間想想你說的話。
+You're right, and I'm going to work on it.|你說得對，我會改進。
+I'd rather hear it from you than from someone else.|我寧願從你口中聽到，也不要從別人那裡聽到。
+Feedback is a gift, even when it stings.|回饋是一份禮物，就算它很刺耳。
+It doesn't mean I'm bad at my job, just that I can grow.|這不代表我工作做不好，只是表示我還能成長。
+Thanks for caring enough to tell me.|謝謝你在乎到願意告訴我。`],
+["聊新聞：氣候變遷",`This year broke another record for heat.|今年又打破了高溫紀錄。
+Extreme weather seems to be happening more often.|極端天氣似乎越來越常發生。
+Some places are dealing with floods while others have droughts.|有些地方在淹水，有些地方卻在乾旱。
+Scientists have been warning us about this for decades.|科學家幾十年來一直在警告我們這件事。
+I think individual choices matter, but companies need to change too.|我覺得個人的選擇很重要，但企業也需要改變。
+Solar power is getting cheaper every year.|太陽能每年都變得更便宜。
+More people are thinking about their carbon footprint.|越來越多人開始在意自己的碳足跡。
+It can feel overwhelming, like nothing we do makes a difference.|這有時讓人無力，好像我們做什麼都沒差。
+But small actions add up when millions of people do them.|但當幾百萬人都做的時候，小行動就會累積起來。
+I want to leave a better world for the next generation.|我想留給下一代一個更好的世界。`]
+]},
+{lv:14, label:"中高級 ④", cefr:"B2", groups:[
+["坦白心事",`I've been holding this in for a while, and I need to get it off my chest.|我憋了好一陣子了，我需要說出來。
+I'm not proud of how I handled things.|我不以自己處理事情的方式為榮。
+I was scared you'd see me differently if you knew.|我怕你知道之後會用不同眼光看我。
+I've been pretending everything is fine, but it isn't.|我一直假裝一切都很好，但其實不是。
+It feels good to finally say it out loud.|終於說出口的感覺真好。
+I don't need advice, I just need you to listen.|我不需要建議，我只需要你聽我說。
+Thank you for not judging me.|謝謝你沒有批判我。
+I feel lighter already.|我已經覺得輕鬆多了。
+I should have trusted you sooner.|我應該早點信任你的。
+Whatever you're going through, you can tell me too.|不管你正在經歷什麼，你也可以告訴我。`],
+["團隊合作",`Let's make sure everyone knows what they're responsible for.|我們要確保每個人都知道自己負責什麼。
+I think we're stepping on each other's toes.|我覺得我們在互相干擾對方的工作。
+Could you keep me in the loop on any changes?|有任何變動可以讓我知道嗎？
+We're on the same side here.|我們在這件事上是同一陣線的。
+I'd love to hear what the rest of you think.|我很想聽聽其他人的想法。
+Let's play to everyone's strengths.|我們來發揮每個人的長處吧。
+If anyone's falling behind, just speak up.|如果有人進度落後，就說出來。
+We hit our deadline, and it's because of all of you.|我們趕上了截止日，這都是因為你們大家。
+Not everything went smoothly, but we learned a lot.|不是每件事都很順利，但我們學到很多。
+Let's take what worked and do it even better next time.|我們把有效的方法留下來，下次做得更好。`],
+["戀愛紀念日",`Happy anniversary. I can't believe it's been five years.|週年快樂，真不敢相信已經五年了。
+You still make me laugh like you did on our first date.|你還是像我們第一次約會時一樣讓我笑。
+I booked the restaurant where we had our first dinner.|我訂了我們第一次吃晚餐的那家餐廳。
+I wrote you a letter instead of buying a card.|我寫了一封信給你，而不是買卡片。
+We've been through a lot together.|我們一起經歷了很多。
+There were hard times, but we always found our way back.|有艱難的時候，但我們總是能找回彼此。
+I love the life we've built.|我愛我們一起建立的生活。
+You're still my favorite person to come home to.|你還是我最想回家見到的人。
+Here's to many more years together.|敬我們未來更多年的相守。
+I'd choose you all over again.|我還是會再選擇你一次。`],
+["生活小確幸",`There's nothing better than fresh sheets on a Sunday morning.|沒有什麼比星期天早上換上乾淨床單更棒了。
+I found a little café with the best cinnamon rolls.|我發現一家小咖啡廳，肉桂捲超好吃。
+My cat fell asleep on my lap and I didn't move for an hour.|我的貓在我腿上睡著了，我一個小時都沒動。
+I finally finished a book I'd been meaning to read for months.|我終於讀完一本拖了好幾個月的書。
+The sunset tonight was unreal.|今晚的夕陽美得不真實。
+A stranger paid for my coffee this morning.|今天早上有個陌生人幫我付了咖啡錢。
+I love the smell of rain on a hot day.|我喜歡熱天下雨時的味道。
+Sometimes the little things are the big things.|有時候小事才是大事。
+I'm trying to notice moments like this more often.|我在試著更常注意到這樣的時刻。
+Today was a good day, and that's enough.|今天是美好的一天，這樣就夠了。`],
+["新同事",`Hi, you must be the new guy. Welcome to the team!|嗨，你一定是新來的，歡迎加入團隊！
+Don't worry, everyone feels lost in their first week.|別擔心，每個人第一週都會覺得很迷茫。
+Here's a tip: never touch the coffee machine on the third floor.|給你個建議：千萬別碰三樓的咖啡機。
+If you have any questions, I'm right over here.|有任何問題，我就在這裡。
+Do you want to join us for lunch?|要不要跟我們一起吃午餐？
+Who should I talk to about getting access to the system?|我要找誰申請系統權限？
+It took me months to figure out how everything works.|我花了好幾個月才搞懂一切怎麼運作。
+You're picking things up really quickly.|你學得真的很快。
+Don't be afraid to share your ideas, even as the new person.|就算是新人，也別害怕分享你的想法。
+We're really glad to have you here.|我們真的很高興你來了。`],
+["道德兩難",`I found a wallet with a lot of cash in it.|我撿到一個裡面有很多現金的皮夾。
+Would you tell your friend if you saw her boyfriend with someone else?|如果你看到朋友的男朋友跟別人在一起，你會告訴她嗎？
+It's not technically lying if I just don't mention it, right?|如果我只是不提，嚴格來說不算說謊吧？
+I know the right thing to do, but it's going to cost me.|我知道該怎麼做，但我會付出代價。
+Sometimes being honest hurts people.|有時候誠實會傷人。
+Would you report a coworker who was stealing?|你會舉報偷東西的同事嗎？
+I don't want to get involved, but I can't just ignore it.|我不想捲入，但我也不能就這樣當作沒看到。
+What would you want someone to do if it were you?|如果是你，你會希望別人怎麼做？
+Doing the right thing isn't always easy.|做對的事不一定容易。
+I'd rather lose a friend than lose my integrity.|我寧願失去一個朋友，也不要失去我的原則。`],
+["旅遊規劃",`Let's figure out where we want to go before we look at flights.|我們先決定想去哪裡再看機票。
+I'd rather see fewer places and actually enjoy them.|我寧願少去幾個地方，好好享受。
+Should we stay in a hotel or rent an apartment?|我們要住飯店還是租公寓？
+I made a spreadsheet with all our options.|我做了一張試算表，列出我們所有的選擇。
+Let's leave one day completely unplanned.|我們留一天完全不排行程吧。
+What's our budget for the whole trip?|我們整趟旅行的預算是多少？
+I read that it's cheaper to fly in the middle of the week.|我看到說平日中間搭飛機比較便宜。
+Make sure your passport doesn't expire in the next six months.|確定你的護照六個月內不會過期。
+I'm already counting down the days.|我已經在倒數了。
+The planning is half the fun.|規劃本身就是一半的樂趣。`],
+["表達感謝",`I don't think I've ever properly thanked you for everything.|我想我從來沒有好好為所有事謝謝你。
+You were there for me when nobody else was.|在沒有人在的時候，你在我身邊。
+I don't know where I'd be without you.|沒有你我不知道自己會在哪裡。
+You've taught me more than you'll ever know.|你教會我的比你知道的還多。
+That small thing you did meant the world to me.|你做的那件小事對我來說意義重大。
+I hope I can do the same for someone someday.|我希望有一天我也能為別人這麼做。
+Thank you for believing in me before I believed in myself.|謝謝你在我相信自己之前就先相信我。
+I'm grateful every single day.|我每一天都心懷感激。
+You deserve to hear that more often.|你值得更常聽到這些話。
+Seriously, thank you. From the bottom of my heart.|真的，謝謝你，發自內心的。`],
+["處理謠言",`I heard people are saying things about me at work.|我聽說公司有人在講我的閒話。
+Where did that rumor even come from?|那個謠言到底是從哪裡來的？
+None of it is true, and I'd like to clear it up.|那些都不是真的，我想澄清。
+Should I confront them, or just ignore it?|我應該當面質問他們，還是乾脆不理？
+The best thing you can do is stay calm and keep doing your job.|你能做的最好的事是保持冷靜，繼續做好你的工作。
+People will believe what they want to believe.|人們會相信他們想相信的。
+The truth usually comes out eventually.|真相通常最後都會水落石出。
+I'm not going to stoop to their level.|我不會降低自己跟他們一般見識。
+Thanks for telling me instead of joining in.|謝謝你告訴我，而不是跟著一起講。
+I know who my real friends are now.|現在我知道誰才是我真正的朋友了。`],
+["聊新聞：網路詐騙",`My aunt almost fell for a phone scam last week.|我阿姨上禮拜差點被電話詐騙。
+They pretended to be from the bank and sounded really convincing.|他們假裝是銀行的人，聽起來很有說服力。
+Never give your password to anyone who calls you.|絕對不要把密碼給任何打電話來的人。
+Some scams even use AI to copy people's voices.|有些詐騙甚至用 AI 模仿別人的聲音。
+If something sounds too good to be true, it probably is.|如果事情好得不像真的，那它大概就不是真的。
+I got a text saying I'd won a prize I never entered.|我收到一封簡訊說我中了一個我根本沒參加的獎。
+Always double-check the website address before you log in.|登入前一定要再確認一次網址。
+Older people are often targeted the most.|年長者常常是最主要的目標。
+We should teach our parents what to look out for.|我們應該教爸媽要注意哪些事。
+When in doubt, hang up and call the official number yourself.|有疑慮的時候，就掛掉電話，自己打官方電話確認。`]
+]}
+);
+
+LEVEL_DATA.push(
+{lv:15, label:"中高級 ⑤", cefr:"B2", groups:[
+["週一早晨",`I hit snooze four times and still feel like a zombie.|我按了四次貪睡，還是覺得自己像殭屍。
+Don't talk to me until I've had my coffee.|在我喝咖啡之前別跟我說話。
+How is it already Monday again?|怎麼又已經星期一了？
+I spent the whole weekend recovering instead of resting.|我整個週末都在恢復體力，根本沒休息到。
+My inbox exploded while I was away.|我不在的時候收件匣爆炸了。
+Let's just get through today one step at a time.|我們今天就一步一步撐過去吧。
+I made a list, so at least I feel organized.|我列了清單，至少覺得自己有條理。
+The train was packed, and I had to stand the whole way.|電車擠爆了，我一路都得站著。
+Somehow I'm already looking forward to Friday.|不知怎麼的，我已經在期待星期五了。
+Okay, deep breath. We've got this.|好，深呼吸，我們可以的。`],
+["購屋裝潢",`We're finally renovating the kitchen.|我們終於要重新裝修廚房了。
+It's going to take twice as long and cost twice as much.|它會花兩倍的時間和兩倍的錢。
+I've been pinning ideas for months.|我好幾個月來一直在收集靈感。
+We can't agree on the color of the cabinets.|我們對櫥櫃的顏色意見不合。
+The contractor keeps pushing back the start date.|包商一直把開工日期往後延。
+Living in a construction zone is driving me nuts.|住在工地裡快把我逼瘋了。
+I want it to feel warm, not like a showroom.|我希望它感覺溫暖，而不是像樣品屋。
+Let's spend more on the things we touch every day.|我們把錢多花在每天會碰到的東西上。
+It's finally done, and it was worth every headache.|終於完工了，所有的頭痛都值得。
+Come over this weekend so I can show it off!|這週末來我家，讓我炫耀一下！`],
+["解釋遲到",`I'm so sorry, the traffic was absolutely insane.|真的很抱歉，交通完全瘋了。
+My alarm didn't go off, and I panicked.|我的鬧鐘沒響，我整個慌了。
+I got halfway here and realized I forgot my wallet.|我走到一半才發現忘了帶錢包。
+There was an accident on the highway.|高速公路上發生了車禍。
+I should have texted you sooner, that's on me.|我應該早點傳訊息給你，是我的錯。
+You don't have to make up an excuse, just tell me the truth.|你不用編藉口，直接告訴我實話就好。
+Okay, honestly? I lost track of time.|好吧，老實說？我忘了時間。
+I'll set two alarms next time, I promise.|下次我會設兩個鬧鐘，我保證。
+Dinner's on me to make up for it.|晚餐我請，算是賠罪。
+At least I'm here now, right?|至少我現在到了，對吧？`],
+["推薦好物",`You have to try this place, it changed my life.|你一定要去這家店試試，它改變了我的人生。
+I've been using this app for a month, and it's a game changer.|我用這個 App 一個月了，它真的完全改變了遊戲規則。
+It's a little pricey, but it's totally worth it.|它有點貴，但完全值得。
+I wouldn't have bought it if I hadn't read the reviews.|如果沒看評價我不會買。
+Honestly, I use it every single day now.|老實說，我現在每天都在用。
+I bought one for my mom too, and she loves it.|我也買了一個給我媽，她超愛的。
+It's not perfect, but it's the best one I've found.|它不完美，但這是我找到最好的。
+I'll send you the link.|我把連結傳給你。
+Don't buy the cheap version, it breaks easily.|別買便宜的版本，很容易壞。
+Let me know what you think after you try it.|你試用之後跟我說你覺得怎樣。`],
+["看診溝通",`I've had this pain on and off for about two weeks.|這個痛斷斷續續大概兩個禮拜了。
+It gets worse when I'm lying down.|躺下的時候會更嚴重。
+On a scale of one to ten, I'd say it's about a six.|如果一到十分，我會說大概六分。
+Are there any side effects I should know about?|有什麼副作用是我應該知道的嗎？
+Should I take this with food or on an empty stomach?|這個要飯後吃還是空腹吃？
+How long before I start feeling better?|多久之後我會開始感覺好轉？
+Is there anything I should avoid while I'm recovering?|恢復期間有什麼我應該避免的嗎？
+Could you write that down for me?|可以幫我寫下來嗎？
+I'd like to get a second opinion, just to be sure.|為了保險起見，我想再聽聽其他醫生的意見。
+Thank you for explaining everything so clearly.|謝謝你解釋得這麼清楚。`],
+["朋友結婚",`I can't believe you're the first one of us to get married.|真不敢相信你是我們之中第一個結婚的。
+I knew he was the one the moment you introduced us.|你介紹他給我們認識的那一刻，我就知道他是對的人。
+I'm going to cry through the whole ceremony.|我整個儀式都會哭。
+Who's giving the toast? Please tell me it's not your brother.|誰要致詞？拜託告訴我不是你哥。
+The dress is absolutely stunning.|那件禮服美得驚人。
+I'm so happy for you, I could burst.|我替你高興到快爆炸了。
+Let's get everyone on the dance floor.|我們讓大家都上舞池吧。
+Promise we'll still hang out after you're married.|答應我你結婚後我們還是會一起玩。
+You two make marriage look easy.|你們兩個讓婚姻看起來好簡單。
+Here's to love, laughter, and happily ever after.|敬愛情、歡笑，還有從此幸福快樂。`],
+["學新技能",`I signed up for a pottery class on a whim.|我一時興起報名了陶藝課。
+I'm terrible at it, but I'm having so much fun.|我做得很爛，但我玩得超開心。
+It's humbling to be a beginner again.|再次當初學者真的讓人變謙虛。
+The teacher makes it look so easy.|老師讓它看起來好簡單。
+I practice for twenty minutes every night.|我每天晚上練習二十分鐘。
+My first attempt was a total mess.|我第一次嘗試完全是一團糟。
+I'm finally starting to get the hang of it.|我終於開始抓到訣竅了。
+Learning something new keeps my brain young.|學新東西讓我的大腦保持年輕。
+I want to be able to do this without thinking.|我希望可以不用想就做得到。
+Maybe I'll be good at it in a year or two.|也許一兩年後我就會很厲害了。`],
+["和好如初",`I've been thinking about what happened between us.|我一直在想我們之間發生的事。
+I miss you, and I'm tired of being stubborn.|我想你，我也受夠自己這麼固執了。
+I said some things I really regret.|我說了一些真的很後悔的話。
+Can we start fresh?|我們可以重新開始嗎？
+I'm sorry too. It wasn't all your fault.|我也很抱歉，不全是你的錯。
+Life's too short to stay mad at the people we love.|人生太短，不該一直生我們所愛的人的氣。
+Let's not let pride get in the way again.|我們別再讓自尊心擋路了。
+I'm really glad you called.|我真的很高興你打來了。
+It feels like no time has passed at all.|感覺好像一點時間都沒過去。
+Coffee next week? Like old times?|下禮拜喝咖啡？像以前一樣？`],
+["電話客服",`I've been on hold for forty minutes.|我已經在線上等了四十分鐘。
+Can I speak to a real person, please?|可以讓我跟真人說話嗎？
+I keep getting transferred to different departments.|我一直被轉到不同的部門。
+I've already explained this three times.|我已經解釋過三次了。
+Could you give me a reference number for this call?|可以給我這通電話的案件編號嗎？
+I was charged twice for the same order.|同一筆訂單我被扣款兩次。
+When can I expect to see the refund?|我什麼時候可以收到退款？
+Can you confirm that in an email?|你可以用電子郵件確認嗎？
+Thanks, you've actually been really helpful.|謝謝，你其實幫了大忙。
+I hope I never have to call this number again.|我希望我再也不用打這支電話了。`],
+["聊新聞：電動車與交通",`More people are switching to electric cars.|越來越多人改開電動車。
+Charging stations are popping up everywhere.|充電站到處都冒出來了。
+I'm still nervous about running out of battery on a road trip.|長途旅行時，我還是擔心電池沒電。
+Gas prices have pushed a lot of people to take the train.|油價逼得很多人改搭火車。
+The city is adding more bike lanes this year.|市政府今年要增加更多自行車道。
+Traffic in the city center is worse than ever.|市中心的交通比以前更糟。
+Some cities are charging drivers to enter downtown.|有些城市開始向開車進市中心的人收費。
+Public transportation here is actually really good.|這裡的大眾運輸其實很不錯。
+I'd sell my car if I didn't need it for work.|如果工作不需要，我會把車賣掉。
+In ten years, we might not even drive ourselves.|十年後，我們可能連車都不用自己開了。`]
+]},
+{lv:16, label:"中高級 ⑥", cefr:"B2", groups:[
+["打圓場",`Okay, let's all take a breath before this gets out of hand.|好，在事情失控之前我們都先深呼吸一下。
+I think you both have a point.|我覺得你們兩個都有道理。
+Let's not ruin a nice dinner over this.|我們別為了這件事毀了一頓好晚餐。
+Why don't we change the subject for now?|我們何不先換個話題？
+She didn't mean it the way it sounded.|她不是聽起來那個意思。
+Can we agree that nobody's the bad guy here?|我們可以同意這裡沒有人是壞人嗎？
+Let's talk about it tomorrow when everyone's calmer.|等大家都冷靜一點，明天再談吧。
+Who wants dessert? I think we all need dessert.|誰要吃甜點？我覺得我們都需要甜點。
+Thanks for being the bigger person.|謝謝你這麼有風度。
+See? That wasn't so bad.|你看？也沒那麼糟嘛。`],
+["工作倦怠",`I used to love my job, but now I dread going in.|我以前很愛我的工作，但現在一想到要上班就害怕。
+I feel like I'm running on empty.|我覺得自己在空轉。
+No matter how hard I work, it's never enough.|不管我多努力，永遠都不夠。
+I can't remember the last time I felt proud of something I did.|我想不起來上次為自己做的事感到驕傲是什麼時候。
+I think I need to take some time off before I burn out completely.|我想在完全燃燒殆盡之前，我需要休息一段時間。
+It's not weakness to admit you're struggling.|承認自己撐得很辛苦不是軟弱。
+Maybe it's time to talk to your manager about your workload.|也許是時候跟你主管談談你的工作量了。
+I'm going to start leaving work at work.|我要開始把工作留在公司。
+Rest is part of being productive.|休息也是保持生產力的一部分。
+I'm finally starting to feel like myself again.|我終於開始感覺回到原本的自己了。`],
+["婚後生活",`Marriage is a lot more about compromise than I expected.|婚姻比我想像的更需要妥協。
+We fight about the silliest things, like how to load the dishwasher.|我們會為很蠢的事吵架，像是碗盤要怎麼放進洗碗機。
+We try to have a date night once a week.|我們試著每週安排一次約會之夜。
+It's easy to take each other for granted.|很容易把對方視為理所當然。
+I still leave him little notes in his lunch.|我還是會在他的便當裡留小紙條給他。
+We're learning to fight fair.|我們在學習怎麼理性地吵架。
+The little things matter more than the big gestures.|小事比大動作更重要。
+He knows exactly how to make me laugh when I'm upset.|我難過的時候，他完全知道怎麼逗我笑。
+Some days are hard, but I'd never want anyone else.|有些日子很難，但我從沒想過要別人。
+We're a team, and that's what makes it work.|我們是一個團隊，這就是它行得通的原因。`],
+["說服朋友",`You've been talking about this trip for years. Just book it!|你講這趟旅行講好幾年了，直接訂下去！
+What are you waiting for, the perfect moment?|你在等什麼，完美的時機嗎？
+There's never going to be a perfect time.|永遠不會有完美的時機。
+I'll go with you if you're nervous.|如果你緊張的話，我陪你去。
+Worst case, you have a funny story to tell.|最糟的情況，你多一個好笑的故事可以講。
+You deserve to do something just for yourself.|你值得為自己做一件事。
+Think about how you'll feel if you don't do it.|想想看如果你不做，你會有什麼感覺。
+Okay, I'll stop pushing. But I really think you should.|好，我不逼你了，但我真的覺得你應該去。
+See? I told you it would be amazing!|你看？我就說會很棒吧！
+Next time, just listen to me from the start.|下次從一開始就聽我的。`],
+["寵物生病",`My cat hasn't eaten anything since yesterday.|我的貓從昨天就什麼都沒吃。
+I'm taking her to the vet first thing tomorrow.|我明天一早就帶她去看獸醫。
+I'm trying not to panic, but I'm really worried.|我試著不要慌，但我真的很擔心。
+The vet said it's probably nothing serious.|獸醫說應該沒什麼大問題。
+She has to take medicine twice a day, and she hates it.|她一天要吃兩次藥，她超討厭的。
+I wrapped her in a towel like a little burrito.|我用毛巾把她包得像一個小捲餅。
+She's already acting more like herself.|她已經比較像平常的樣子了。
+Pets really are family.|寵物真的是家人。
+I'd do anything to keep her healthy.|為了讓她健康，我什麼都願意做。
+She's back to knocking things off the table, so she must be fine.|她又開始把東西推下桌了，所以應該沒事了。`],
+["參加聚會",`I don't really know anyone here except the host.|這裡除了主人以外我誰都不認識。
+How do you know each other?|你們是怎麼認識的？
+I love your jacket. Where did you get it?|我好喜歡你的外套，你在哪裡買的？
+So, what do you do when you're not at parties like this?|那麼，你沒參加這種派對的時候都在做什麼？
+I'm terrible with names, can you remind me of yours?|我很不會記名字，可以再告訴我一次你的名字嗎？
+I came with a friend, but she disappeared.|我跟朋友一起來的，但她不見了。
+This is the best guacamole I've ever had.|這是我吃過最好吃的酪梨醬。
+It was really nice talking to you.|跟你聊天真的很開心。
+Let's connect online and keep in touch.|我們在網路上加個好友保持聯絡吧。
+I'm going to head out, but thanks for having me.|我要先走了，謝謝你邀請我。`],
+["討論夢想",`If money weren't an issue, what would you do?|如果錢不是問題，你會做什麼？
+I've always dreamed of opening a little bookstore café.|我一直夢想開一間小小的書店咖啡廳。
+I'd love to live by the ocean someday.|有一天我想住在海邊。
+I want to write a book before I turn fifty.|我想在五十歲之前寫一本書。
+It sounds silly, but I want to learn to sail.|聽起來很傻，但我想學開帆船。
+What's stopping you from doing it now?|是什麼阻止你現在去做？
+I guess I'm afraid of failing.|我想我是害怕失敗。
+Even small steps toward a dream count.|朝夢想走的小步也算數。
+Let's make a list and actually start on one thing this year.|我們列個清單，今年真的開始做其中一件事。
+I'll hold you to it.|我會盯著你做到的。`],
+["面對失敗",`I didn't get the result I was hoping for.|我沒有得到我希望的結果。
+I put everything into it, and it still wasn't enough.|我全力以赴了，但還是不夠。
+It's okay to be disappointed. Let yourself feel it.|失望是可以的，讓自己好好感受。
+Failing doesn't make you a failure.|失敗不代表你是個失敗者。
+What did you learn from it?|你從中學到了什麼？
+Every successful person has failed more times than you know.|每個成功的人失敗的次數都比你知道的多。
+I'm going to take a few days, and then try again.|我要休息幾天，然後再試一次。
+This isn't the end, it's just a detour.|這不是終點，只是繞了點路。
+Next time, I'll be better prepared.|下次我會準備得更好。
+I'm proud of myself for even trying.|我為自己有嘗試感到驕傲。`],
+["描述感受",`I feel like a weight has been lifted off my shoulders.|我覺得肩上的重擔被卸下了。
+My heart was pounding so hard I could hear it.|我的心跳得好用力，我都聽得到。
+I had butterflies in my stomach all day.|我一整天都很緊張，心裡七上八下的。
+I was so angry I couldn't even speak.|我氣到連話都說不出來。
+It felt like time stood still.|感覺時間好像靜止了。
+I'm completely drained, both physically and emotionally.|我身體和情緒上都完全被掏空了。
+I felt so small and out of place.|我覺得自己好渺小，格格不入。
+It was the kind of happy that makes you want to cry.|那是會讓人想哭的那種快樂。
+I've been on edge all week.|我整個禮拜都很緊繃。
+For the first time in a long time, I feel at peace.|很久以來第一次，我覺得內心很平靜。`],
+["聊新聞：遠距教育",`A lot of schools are mixing online and in-person classes now.|現在很多學校混合了線上和實體課程。
+Kids are spending so much time in front of screens.|孩子們花很多時間在螢幕前。
+Online courses make learning possible for people anywhere.|線上課程讓任何地方的人都能學習。
+But it's harder to stay motivated when you're learning alone.|但一個人學習的時候比較難保持動力。
+Some universities are offering free classes online.|有些大學在網路上提供免費課程。
+Teachers had to completely change how they teach.|老師們必須徹底改變教學方式。
+I think face-to-face interaction is still really important.|我覺得面對面的互動還是很重要。
+Adults are going back to learn new skills online.|成年人回頭在網路上學新技能。
+The cost of college keeps going up every year.|大學學費每年都在漲。
+Maybe the future of education will look completely different.|也許未來的教育會看起來完全不同。`]
+]}
+);
+
+LEVEL_DATA.push(
+{lv:17, label:"中高級 ⑦", cefr:"B2", groups:[
+["請人保密",`Can you keep this between us for now?|這件事可以先只有我們知道嗎？
+I'm not ready for everyone to know yet.|我還沒準備好讓大家知道。
+Please don't mention it to my mom, she'll freak out.|拜託別跟我媽提，她會抓狂。
+I trust you, which is why I'm telling you first.|我信任你，所以才第一個告訴你。
+If anyone asks, you didn't hear it from me.|如果有人問，你可沒從我這裡聽到。
+I promise it won't leave this room.|我保證這件事不會傳出這個房間。
+You know I'm terrible at keeping secrets, right?|你知道我超不會保守秘密的吧？
+Just give me a week to figure out how to tell people.|給我一個禮拜想想怎麼跟大家說。
+I'll act surprised when you announce it.|你宣布的時候我會裝作很驚訝。
+Your secret is safe with me.|你的秘密在我這裡很安全。`],
+["開車兜風",`Let's take the long way home and enjoy the view.|我們繞遠路回家，好好欣賞風景吧。
+Can you put on some music? Something upbeat.|可以放點音樂嗎？輕快一點的。
+I think we missed our exit.|我想我們錯過出口了。
+The GPS keeps telling me to turn into a lake.|導航一直叫我轉進湖裡。
+Let's pull over and grab some snacks.|我們靠邊停一下買點零食吧。
+You drive like my grandmother.|你開車像我奶奶一樣。
+Watch out, there's a car merging!|小心，有車要切進來！
+I love driving at night when the roads are empty.|我喜歡在晚上路上沒車的時候開車。
+We should do a road trip this summer.|我們今年夏天應該來趟公路旅行。
+Are we there yet? I'm kidding. Mostly.|我們到了沒？開玩笑的，大部分是。`],
+["熬夜趕工",`I've been staring at this screen for six hours.|我已經盯著這個螢幕六個小時了。
+The deadline is tomorrow at nine, and I'm only halfway done.|截止時間是明天九點，我才做了一半。
+I'll sleep when this is finished.|等做完了我再睡。
+Coffee is the only thing keeping me alive right now.|現在只有咖啡讓我活著。
+I keep reading the same sentence over and over.|我一直重複讀同一個句子。
+Why do I always do this to myself?|我為什麼總是這樣折磨自己？
+Next time, I'm starting a week early.|下次我要提早一個禮拜開始。
+Okay, it's not perfect, but it's done.|好，雖然不完美，但做完了。
+I just hit send and I feel like I can breathe again.|我剛按下送出，感覺又能呼吸了。
+Now I'm going to sleep for twelve hours.|現在我要睡十二個小時。`],
+["約會出包",`I spilled red wine all over his white shirt.|我把紅酒灑得他白襯衫上到處都是。
+She showed up with her ex. On our date.|她帶著她前任出現，在我們的約會上。
+I called him by the wrong name halfway through dinner.|晚餐吃到一半，我叫錯他的名字。
+He spent the whole night talking about crypto.|他整晚都在講加密貨幣。
+My card got declined when I tried to pay.|我要付錢的時候卡被拒刷了。
+We had absolutely nothing in common.|我們完全沒有共同點。
+I faked a phone call to get out of there.|我假裝接電話才逃出來。
+At least the food was good.|至少食物很好吃。
+I think I'm going to take a break from dating apps.|我想我要暫時不用交友軟體了。
+One day this will be a hilarious story.|有一天這會變成一個超好笑的故事。`],
+["鼓勵孩子",`I'm proud of you no matter what the result is.|不管結果如何，我都以你為榮。
+It's okay to make mistakes. That's how you learn.|犯錯沒關係，這就是學習的方式。
+You worked so hard, and it shows.|你非常努力，看得出來。
+Don't compare yourself to other kids.|不要拿自己跟其他小孩比。
+What part did you enjoy the most?|你最喜歡哪個部分？
+I believe in you, even when you don't believe in yourself.|就算你不相信自己，我也相信你。
+You don't have to be the best, just do your best.|你不用當最好的，只要盡力就好。
+Let's figure it out together.|我們一起想辦法。
+I love you more than anything in the world.|我愛你勝過世界上的一切。
+You can always come to me with anything.|任何事你都可以來找我。`],
+["談判薪水",`Based on my experience, I was hoping for something higher.|根據我的經驗，我原本希望薪水可以高一點。
+I've done some research on what this role usually pays.|我研究過這個職位通常的薪資。
+Is there any flexibility in the offer?|這個條件有彈性嗎？
+If the salary is fixed, could we talk about more vacation days?|如果薪水是固定的，我們可以談多一點假嗎？
+I'm really excited about this role, so I want to make it work.|我對這個職位很期待，所以我希望能談成。
+Could I have a day or two to think it over?|我可以考慮一兩天嗎？
+I'd also like to understand the bonus structure.|我也想了解獎金制度。
+What would it take to get a raise after the first year?|第一年之後要怎麼樣才能加薪？
+That sounds fair. I'm happy to accept.|聽起來很合理，我很樂意接受。
+Thank you for working with me on this.|謝謝您願意跟我一起討論這件事。`],
+["裝作沒事",`Me? I'm fine. Totally fine.|我嗎？我沒事，完全沒事。
+It's just allergies, I'm not crying.|只是過敏，我沒在哭。
+I don't care that he didn't call. Why would I care?|他沒打來我才不在乎，我幹嘛在乎？
+I'm not upset, I'm just tired.|我沒有不開心，我只是累了。
+You don't have to pretend with me.|在我面前你不用假裝。
+I can tell something's wrong. You've been quiet all day.|我看得出來有事，你一整天都很安靜。
+Okay, fine. It's been a rough week.|好吧，這個禮拜真的很難熬。
+I didn't want to bother anyone with my problems.|我不想用我的問題麻煩任何人。
+You're never a bother. That's what I'm here for.|你從來都不是麻煩，我就是為此在這裡的。
+Thanks for noticing. It actually helps.|謝謝你有注意到，真的有幫助。`],
+["搬到新城市",`I don't know a single person in this city.|這個城市我一個人都不認識。
+Everything here moves so much faster.|這裡什麼都快好多。
+I'm still figuring out which neighborhoods are safe.|我還在搞清楚哪些區比較安全。
+I joined a running club to meet people.|我參加了一個跑步社團來認識人。
+It took months before it started to feel like home.|過了好幾個月才開始有家的感覺。
+I miss my old friends, but I'm making new ones.|我很想念以前的朋友，但我也在交新朋友。
+I found a little coffee shop that I go to every morning.|我找到一間小咖啡店，每天早上都去。
+Getting lost is the best way to learn a new city.|迷路是認識新城市最好的方式。
+Some days I wonder if I made the right choice.|有些日子我會懷疑自己是不是做了對的選擇。
+But mostly, I'm really glad I took the leap.|但大部分時候，我很高興自己勇敢跨出那一步。`],
+["禮貌插話",`Sorry to interrupt, but can I add something?|抱歉打斷一下，我可以補充一點嗎？
+Before we move on, I just want to clarify one thing.|在我們繼續之前，我想釐清一件事。
+Can I jump in here for a second?|我可以在這裡插個話嗎？
+Hold that thought, I want to come back to it.|先記住那個想法，我等等想回來談。
+Sorry, I didn't mean to cut you off. Go ahead.|抱歉，我不是故意打斷你的，你繼續。
+Just to piggyback on what she said...|順著她剛剛說的……
+I hate to be that person, but we're running out of time.|我很不想當那個人，但我們時間快不夠了。
+Can we circle back to the budget?|我們可以回到預算的部分嗎？
+I think we're talking about two different things.|我覺得我們在講兩件不同的事。
+Thanks for letting me jump in.|謝謝你讓我插話。`],
+["聊新聞：外送與消費",`Food delivery has completely changed how people eat.|外送徹底改變了人們吃東西的方式。
+I order in way more than I should.|我叫外送的次數多到不應該。
+The delivery fees add up really fast.|外送費累積起來很快。
+Some restaurants now only exist for delivery.|有些餐廳現在只做外送。
+Delivery drivers work really hard for not much money.|外送員工作很辛苦，錢卻不多。
+Online shopping means I barely go to stores anymore.|因為網購，我幾乎不再去實體店了。
+Small businesses are struggling to compete with big online stores.|小商家很難跟大型網路商店競爭。
+I try to support local shops when I can.|只要可以，我都會盡量支持在地小店。
+Convenience is great, but it comes at a cost.|方便很好，但也有代價。
+I wonder what our shopping habits will look like in ten years.|我好奇十年後我們的購物習慣會是什麼樣子。`]
+]},
+{lv:18, label:"中高級 ⑧", cefr:"B2", groups:[
+["猶豫不決",`I keep going back and forth on this.|我在這件事上一直反反覆覆。
+Part of me says yes, and part of me says no way.|我心裡一部分說好，一部分說絕對不行。
+What if I regret it later?|如果我之後後悔怎麼辦？
+I've made a list of pros and cons, and it's a tie.|我列了優缺點清單，結果平手。
+I wish someone would just make the decision for me.|真希望有人直接幫我做決定。
+Sometimes not deciding is a decision too.|有時候不做決定也是一種決定。
+Which option makes you feel lighter when you imagine it?|你想像哪個選項的時候會覺得比較輕鬆？
+I think I already know the answer, I'm just scared.|我想我已經知道答案了，我只是害怕。
+Okay, I'm going for it before I change my mind.|好，趁我還沒改變主意之前，我要去做。
+No more overthinking.|不要再想太多了。`],
+["室友搬走",`My roommate just told me she's moving out next month.|我室友剛跟我說她下個月要搬走。
+I can't afford this place on my own.|我一個人付不起這裡的房租。
+I'm going to miss our late-night talks in the kitchen.|我會想念我們在廚房的深夜聊天。
+Do you know anyone who's looking for a room?|你認識有人在找房間嗎？
+I'm nervous about living with a stranger.|我對跟陌生人住感到緊張。
+We should have one last movie night before you go.|你走之前我們應該再來一次電影之夜。
+You'd better come back and visit.|你最好要回來看我。
+It won't be the same without you here.|沒有你在這裡不會一樣的。
+Who's going to eat my leftovers now?|現在誰要吃我的剩菜？
+I'm happy for you, even though I'm sad for me.|我替你高興，雖然我替自己難過。`],
+["公開發言",`I get so nervous speaking in front of people.|我在人前講話會好緊張。
+My hands were shaking the whole time.|我的手一直在發抖。
+Imagine the audience is on your side, because they are.|想像觀眾站在你這邊，因為他們真的是。
+Practice it out loud at least five times.|至少大聲練習五次。
+It's okay to pause and take a breath.|停下來喘口氣沒關係的。
+Start with a story, it makes people listen.|從一個故事開始，這會讓人想聽。
+Nobody notices your mistakes as much as you do.|沒有人像你自己那麼在意你的錯誤。
+You did great! You looked so confident.|你表現得很好！你看起來好有自信。
+I didn't feel confident, but I'm glad it showed.|我沒覺得有自信，但很高興看起來是那樣。
+I think I might actually enjoy this someday.|我想有一天我可能真的會喜歡這件事。`],
+["探望病人",`I brought you some soup and a few magazines.|我帶了一些湯和幾本雜誌給你。
+How are you feeling today?|你今天感覺怎麼樣？
+You don't have to entertain me, just rest.|你不用招呼我，好好休息就好。
+Is there anything you need from home?|你有需要從家裡拿什麼嗎？
+The nurses here seem really kind.|這裡的護理師看起來人都很好。
+Everyone at work sends their love.|公司的大家都很關心你。
+Don't worry about anything except getting better.|除了趕快好起來，什麼都別擔心。
+I'll come back tomorrow after work.|我明天下班後再來。
+You look a lot better than you did yesterday.|你看起來比昨天好多了。
+We'll have you home in no time.|你很快就能回家了。`],
+["戀愛建議",`Don't chase someone who doesn't make time for you.|不要追一個不願意為你花時間的人。
+If he wanted to, he would.|如果他想，他就會做。
+The right person won't make you feel confused.|對的人不會讓你感到困惑。
+You can't change someone who doesn't want to change.|你改變不了一個不想改變的人。
+Pay attention to how they treat people who can't do anything for them.|觀察他們怎麼對待那些對他們沒有利用價值的人。
+Love shouldn't feel like constant hard work.|愛不應該一直讓人覺得很辛苦。
+Communication is everything.|溝通就是一切。
+Don't lose yourself trying to keep someone else.|不要為了留住別人而失去自己。
+Being alone is better than being with the wrong person.|一個人總比跟錯的人在一起好。
+When it's right, you'll know.|當對的時候，你就會知道。`],
+["整理房間",`I'm finally getting rid of things I don't use anymore.|我終於要清掉不再用的東西了。
+I haven't worn half of these clothes in years.|這些衣服有一半我好幾年沒穿了。
+If it doesn't bring you joy, let it go.|如果它不能讓你開心，就放手吧。
+I found my old diary under the bed.|我在床底下找到我以前的日記。
+Let's donate the stuff that's still in good condition.|我們把還很新的東西捐出去吧。
+It's amazing how much lighter I feel with less stuff.|東西變少之後，我覺得輕鬆好多，好神奇。
+Every drawer used to be a mess.|以前每個抽屜都是一團亂。
+Now I can actually find things.|現在我真的找得到東西了。
+I'm trying not to buy anything I don't really need.|我盡量不買不是真的需要的東西。
+A clean space really does clear your mind.|乾淨的空間真的能讓頭腦清楚。`],
+["應對冷場",`So... did anyone watch anything good lately?|那個……最近有人看了什麼好看的嗎？
+Well, that got quiet fast.|嗯，一下就安靜下來了。
+I feel like we need a new topic.|我覺得我們需要換個話題。
+Okay, random question: cats or dogs?|好，隨便問一個：貓還是狗？
+What's the best thing that happened to you this week?|你這禮拜發生最棒的事是什麼？
+I'll go first, since nobody else wants to.|既然沒人想先，那我先來。
+Sorry, I'm terrible at small talk.|抱歉，我很不會閒聊。
+That's okay, so am I. Let's be bad at it together.|沒關係，我也是，我們一起爛吧。
+See? Now we can't stop talking.|你看？現在我們停不下來了。
+It just takes a minute to warm up.|只是需要一點時間暖身而已。`],
+["接受道歉",`Thank you for saying that. It means a lot.|謝謝你這麼說，這對我意義重大。
+I appreciate you owning up to it.|我感謝你願意承認。
+It's going to take me a little time, but I forgive you.|我需要一點時間，但我原諒你。
+Let's put it behind us.|我們把它放下吧。
+I'm not going to hold it against you.|我不會一直記恨你。
+I just needed to know you understood how I felt.|我只是需要知道你理解我的感受。
+We all mess up sometimes.|我們都有搞砸的時候。
+I'm glad we talked about it instead of letting it fester.|我很高興我們把話說開，而不是讓它一直悶著。
+Clean slate?|重新開始？
+Clean slate. Now let's get some food.|重新開始。現在我們去吃點東西吧。`],
+["旅途閒聊",`Is this your first time visiting?|這是你第一次來嗎？
+Where are you traveling from?|你從哪裡來旅行的？
+How long are you staying?|你要待多久？
+Have you tried the local street food yet?|你吃過當地的路邊小吃了嗎？
+You have to see the old town at night. It's magical.|你一定要去看晚上的老城區，太夢幻了。
+I've been traveling for three weeks, and I'm exhausted.|我已經旅行三個禮拜了，累壞了。
+Do you have any recommendations for tomorrow?|你明天有什麼推薦的嗎？
+It's so nice to meet someone who speaks English.|遇到會說英文的人真好。
+Let's grab a drink before you head out.|你離開之前我們去喝一杯吧。
+Safe travels! Maybe we'll run into each other again.|一路平安！也許我們會再遇到。`],
+["聊新聞：心理健康",`More people are talking openly about mental health.|越來越多人公開談論心理健康。
+It used to be something people were ashamed of.|這以前是人們會覺得丟臉的事。
+Some companies now offer free counseling to employees.|有些公司現在提供員工免費諮商。
+Young people seem more willing to ask for help.|年輕人似乎更願意尋求幫助。
+Social media can make anxiety a lot worse.|社群媒體可能讓焦慮變得更嚴重。
+Taking care of your mind is just as important as your body.|照顧心理跟照顧身體一樣重要。
+Therapy can be really expensive, though.|不過諮商可能真的很貴。
+There are more apps and hotlines than ever before.|現在的 App 和求助專線比以前多很多。
+I think schools should teach kids how to handle stress.|我覺得學校應該教孩子怎麼處理壓力。
+It's okay not to be okay sometimes.|有時候不好也沒關係。`]
+]}
+);
+
+</script>
+<script>
+/* ================= 像素貓（原創設計） ================= */
+const CAT_MAP = [
+"................",
+"..o.........o...",
+".oko.......oko..",
+".okko.....okko..",
+".okkooooooobko..",
+".obbbbbbbbbbbo..",
+".obbpbbbbbbbbo..",
+".obeebbbbbeebo..",
+".obeibbnbbeibo..",
+".obbbbnnnbbbbo..",
+".obbbbbbbbbbbo..",
+"..obbwwwwwbbo.oo",
+"..obbwwwwwbbo.ob",
+"..obbbbbbbbbpobo",
+"..obbobbbobbboo.",
+"...ooooooooooo.."];
+const CATS = [
+ {name:"小黑貓",   b:"#2d2b33", p:"#2d2b33", w:"#3d3a45", e:"#ffd84a", k:"#c95f7a", n:"#c95f7a"},
+ {name:"小花貓",   b:"#f4ead8", p:"#e08a3a", w:"#ffffff", e:"#5aa36a", k:"#2d2b33", n:"#e79aa8"},
+ {name:"小白貓",   b:"#fbfbf7", p:"#fbfbf7", w:"#ffffff", e:"#5b9be8", k:"#f2b3c0", n:"#f2a3b3"},
+ {name:"小橘貓",   b:"#f29a3f", p:"#d9762a", w:"#ffe9cf", e:"#5aa36a", k:"#f6b8a8", n:"#e07a86"},
+ {name:"小灰貓",   b:"#8f95a3", p:"#737988", w:"#c9cdd6", e:"#ffd84a", k:"#e7a3b0", n:"#d98896"},
+ {name:"賓士貓",   b:"#2d2b33", p:"#2d2b33", w:"#ffffff", e:"#7ac36a", k:"#e7a3b0", n:"#e7a3b0"},
+ {name:"暹羅貓",   b:"#efe1c8", p:"#5b4636", w:"#f8efe0", e:"#4b8de8", k:"#5b4636", n:"#5b4636"},
+ {name:"虎斑貓",   b:"#b88a55", p:"#6e4d2c", w:"#e9d3b2", e:"#7ac36a", k:"#e7a3b0", n:"#c9787f"},
+ {name:"奶油貓",   b:"#f4d8a6", p:"#e8bf7c", w:"#fff3dc", e:"#e0a43a", k:"#f2b3c0", n:"#e79aa8"},
+ {name:"藍灰貓",   b:"#6f8aa6", p:"#5b7590", w:"#b7c6d6", e:"#ff9a3c", k:"#c9a3b8", n:"#b98aa0"},
+ {name:"玳瑁貓",   b:"#3a2a22", p:"#c46a2c", w:"#5a4032", e:"#ffd84a", k:"#c46a2c", n:"#c95f7a"},
+ {name:"金吉拉",   b:"#f2f0ea", p:"#d8d3c6", w:"#ffffff", e:"#3fae6a", k:"#f2b3c0", n:"#f2a3b3"}
+];
+function drawCat(canvas, cat, locked){
+  const c = canvas.getContext("2d"); canvas.width = 16; canvas.height = 16;
+  c.clearRect(0,0,16,16);
+  const pal = {o: locked ? "#9a93a8" : "#1f1a24", b: cat.b, p: cat.p, w: cat.w, e: cat.e, i:"#1f1a24", k: cat.k, n: cat.n};
+  CAT_MAP.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    if(ch === ".") return;
+    c.fillStyle = locked ? (ch==="o" ? pal.o : "#cfc8d8") : pal[ch];
+    c.fillRect(x,y,1,1);
+  }));
+}
+const ITEMS = [
+ {ic:"🐟", name:"一包貓飼料"},{ic:"🪣", name:"貓砂"},{ic:"🧺", name:"貓砂盆"},{ic:"🛏️", name:"貓咪的窩"},{ic:"🥣", name:"貓碗"},
+ {ic:"🧶", name:"毛線球"},{ic:"🐭", name:"玩具老鼠"},{ic:"🪶", name:"逗貓棒"},{ic:"🗼", name:"貓跳台"},{ic:"🎀", name:"小項圈"},
+ {ic:"🥫", name:"貓罐頭"},{ic:"🪴", name:"貓草"},{ic:"📦", name:"紙箱"},{ic:"🧸", name:"抱枕"},{ic:"🪮", name:"梳子"}
+];
+const HOUSES = ["溫馨小木屋","海邊小屋","花園洋房","樹屋","城堡"];
+const HOUSE_MAP = [
+"......rr......",
+".....rrrr.....",
+"....rrrrrr....",
+"...rrrrrrrr...",
+"..rrrrrrrrrr..",
+".rrrrrrrrrrrr.",
+"..wwwwwwwwww..",
+"..wwggwwwggw..",
+"..wwggwwwggw..",
+"..wwwwddwwww..",
+"..wwwwddwwww..",
+"..wwwwddwwww.."];
+const HOUSE_PAL = [
+ {r:"#c8553d", w:"#f6e3b4", g:"#8fd3f4", d:"#7a4b2a"},
+ {r:"#3d7cc8", w:"#fdf6ea", g:"#ffe08a", d:"#5a7d9a"},
+ {r:"#d46aa0", w:"#fff0f5", g:"#9be3b3", d:"#8a5a6a"},
+ {r:"#4f8a3d", w:"#c99a62", g:"#fff2a8", d:"#6a4a2a"},
+ {r:"#7b5cc8", w:"#d8d4e4", g:"#ffd84a", d:"#4a3a6a"}];
+function drawHouse(canvas, i){
+  const c = canvas.getContext("2d"); canvas.width = 14; canvas.height = 12;
+  const pal = HOUSE_PAL[i % HOUSE_PAL.length];
+  HOUSE_MAP.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==="."||!pal[ch]) return; c.fillStyle = pal[ch]; c.fillRect(x,y,1,1); }));
+}
+
+/* ================= 句庫攤平 ================= */
+const SENT = [];
+const GROUPS = [];
+LEVEL_DATA.forEach(L => L.groups.forEach(([theme, txt]) => {
+  const g = GROUPS.length, items = [];
+  txt.trim().split("\n").forEach(line => {
+    const [en, zh] = line.split("|");
+    const s = {en: en.trim(), zh: (zh || "").trim(), theme, lv: L.lv, label: L.label, cefr: L.cefr, g};
+    SENT.push(s); items.push(s);
+  });
+  GROUPS.push({theme, lv: L.lv, label: L.label, items});
+}));
+const DAILY = 10;
+
+/* ================= 存檔 ================= */
+const KEY = "english-cats-v2";
+const DEFAULT = {pos: 0, todayDate: null, todayCount: 0, stars: 0, streak: 0, best: 0, lastDate: null, daysDone: 0, cats: 0, items: 0, houses: 0, rate: 0.9};
+let S = load();
+function load(){ try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign({}, DEFAULT, JSON.parse(raw)); }catch(e){} return Object.assign({}, DEFAULT); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function today(){ return ymd(new Date()); }
+function yesterday(){ const d = new Date(); d.setDate(d.getDate()-1); return ymd(d); }
+function liveStreak(){ return (S.lastDate === today() || S.lastDate === yesterday()) ? S.streak : 0; }
+function todayCount(){ return S.todayDate === today() ? S.todayCount : 0; }
+function curLv(){ return SENT[Math.min(S.pos, SENT.length-1)]; }
+
+/* ================= 語音 ================= */
+let voice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang));
+  voice = vs.find(v => /Samantha|Ava|Allison|Google US English|Jenny|Aria/i.test(v.name)) || vs[0] || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  if(!("speechSynthesis" in window)){ setFb("這個瀏覽器不支援朗讀，請改用 Safari 或 Chrome", "bad"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = S.rate; if(voice) u.voice = voice;
+  speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, mediaRec = null, chunks = [], audioURL = null, listening = false;
+
+function norm(s){
+  return s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g," ")
+    .replace(/\bi'm\b/g,"i am").replace(/\bcan't\b/g,"can not").replace(/\bwon't\b/g,"will not").replace(/n't\b/g," not").replace(/'re\b/g," are").replace(/'ll\b/g," will")
+    .replace(/'ve\b/g," have").replace(/'d\b/g," would").replace(/\blet's\b/g,"let us").replace(/'s\b/g,"").replace(/\bcannot\b/g,"can not")
+    .split(/\s+/).filter(Boolean);
+}
+function score(target, heard){
+  const t = norm(target), pool = norm(heard);
+  const marks = t.map(w => { const i = pool.indexOf(w); if(i >= 0){ pool.splice(i,1); return true; } return false; });
+  return {pct: t.length ? Math.round(marks.filter(Boolean).length / t.length * 100) : 0, marks};
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function colorWords(target, marks){
+  let mi = 0;
+  return target.split(/\s+/).map(w => { const n = norm(w).length; const ok = n === 0 || marks.slice(mi, mi+n).every(Boolean); mi += n; return `<span class="${ok?'word-ok':'word-miss'}">${esc(w)}</span>`; }).join(" ");
+}
+function stopAll(){ try{ recog && recog.abort(); }catch(e){} recog = null; clearTimeout(recogTimer); stopRecording(); listening = false; }
+
+/* 錄音（只給「錄我的聲音」用，和語音辨識分開，避免 iPhone 上麥克風被卡住） */
+let recStream = null;
+async function startRecording(){
+  try{
+    if(!navigator.mediaDevices || !window.MediaRecorder) return false;
+    recStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks = []; mediaRec = new MediaRecorder(recStream);
+    mediaRec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+    mediaRec.onstop = () => {
+      releaseMic();
+      if(audioURL) URL.revokeObjectURL(audioURL);
+      audioURL = URL.createObjectURL(new Blob(chunks, {type: mediaRec.mimeType || "audio/mp4"}));
+      $("playbackBtn").textContent = "🎙️ 再錄一次";
+      try{ new Audio(audioURL).play(); }catch(e){}
+    };
+    mediaRec.start(); return true;
+  }catch(e){ releaseMic(); return false; }
+}
+function releaseMic(){ try{ recStream && recStream.getTracks().forEach(t => t.stop()); }catch(e){} recStream = null; }
+function stopRecording(){ try{ if(mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); else releaseMic(); }catch(e){ releaseMic(); } }
+async function onRecordBtn(){
+  if(listening){ try{ recog && recog.abort(); }catch(e){} listening = false; }
+  if(mediaRec && mediaRec.state === "recording"){ stopRecording(); setFb("▶️ 正在播放你的錄音，跟原音比一比。", "ok"); return; }
+  speechSynthesis.cancel();
+  const ok = await startRecording();
+  if(ok){ $("playbackBtn").innerHTML = '<span class="rec-dot"></span>錄完按我'; setFb("🎙️ 錄音中……念完再按一次就會播放給你聽"); }
+  else setFb("沒辦法使用麥克風，請到手機設定允許瀏覽器使用麥克風。", "bad");
+  $("nextBtn").disabled = false;
+}
+
+/* 語音辨識：每次都建立新的辨識器，開始前先把上一個完全關掉 */
+let recogTimer = null;
+function onSpeak(){
+  const item = current();
+  if(listening){ try{ recog && recog.stop(); }catch(e){} return; }
+  if(mediaRec && mediaRec.state === "recording") stopRecording();
+  speechSynthesis.cancel();
+  if(!SR){ setFb("這個瀏覽器不支援語音辨識，請改用「錄我的聲音」自己比對，念完按下一句。", "bad"); $("nextBtn").disabled = false; return; }
+  try{ recog && recog.abort(); }catch(e){}
+  recog = null;
+  listening = true; $("speakBtn").innerHTML = '<span class="rec-dot"></span>念完按我';
+  setFb("🎧 正在聽……請念出上面的句子");
+  // 等朗讀完全停下、上一個辨識器釋放麥克風後再開始
+  setTimeout(() => {
+    const r = new SR(); recog = r;
+    r.lang = "en-US"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 3;
+    let got = false;
+    r.onresult = e => {
+      got = true;
+      let best = {pct:-1}, bestText = "";
+      [...e.results[0]].forEach(a => { const sc = score(item.en, a.transcript); if(sc.pct > best.pct){ best = sc; bestText = a.transcript; } });
+      showResult(item, bestText, best);
+    };
+    r.onerror = e => {
+      if(e.error === "not-allowed" || e.error === "service-not-allowed") setFb("沒有拿到麥克風或語音辨識權限：請到「設定 → Safari → 麥克風」改成允許，或先用「錄我的聲音」。", "bad");
+      else if(e.error === "no-speech") setFb("沒聽到聲音，靠近手機一點再按一次「換我念」。", "bad");
+      else if(e.error === "audio-capture") setFb("麥克風被佔用了，關掉其他在用麥克風的 App 再試一次。", "bad");
+      else if(e.error !== "aborted") setFb("辨識沒成功，再按一次「換我念」試試，或直接按下一句。", "bad");
+    };
+    r.onend = () => {
+      clearTimeout(recogTimer);
+      if(recog !== r) return;
+      listening = false; recog = null;
+      $("speakBtn").textContent = "🎤 再念一次";
+      if(!got && !$("feedback").classList.contains("bad")) setFb("沒聽清楚，再按一次「換我念」。", "bad");
+      $("nextBtn").disabled = false;
+    };
+    try{ r.start(); }
+    catch(e){ listening = false; recog = null; $("speakBtn").textContent = "🎤 換我念"; setFb("辨識啟動失敗，再按一次試試。", "bad"); $("nextBtn").disabled = false; return; }
+    // 保險：最多聽 12 秒
+    clearTimeout(recogTimer);
+    recogTimer = setTimeout(() => { try{ r.stop(); }catch(e){} }, 12000);
+  }, 350);
+}
+function showResult(item, heard, r){
+  const html = `你念的：<span class="heard">${esc(heard || "（沒聽到）")}</span><br>${colorWords(item.en, r.marks)} <b>${r.pct}%</b>`;
+  setFb((r.pct >= 70 ? "✅ 很棒！" : "再試一次，紅色的字多注意 👉 ") + html, r.pct >= 70 ? "ok" : "bad", true);
+  $("nextBtn").disabled = false;
+}
+
+/* ================= 練習流程 ================= */
+const $ = id => document.getElementById(id);
+let session = null; // {mode:'new'} 或 {mode:'review', g, idx}
+function current(){ return session.mode === "new" ? SENT[S.pos] : GROUPS[session.g].items[session.idx]; }
+function setFb(msg, cls, html){ const f = $("feedback"); f.className = "feedback" + (cls ? " "+cls : ""); if(html) f.innerHTML = msg; else f.textContent = msg; }
+
+function startNew(){
+  if(S.pos >= SENT.length){ popup(endHtml()); return; }
+  session = {mode: "new", count: 0}; show("practice"); renderCard();
+}
+function startReview(g){ session = {mode: "review", g, idx: 0}; show("practice"); renderCard(); }
+function renderCard(){
+  const it = current();
+  if(session.mode === "new"){
+    const tc = todayCount();
+    $("pCount").textContent = tc < DAILY ? `今天 ${tc} / ${DAILY}` : `今天已念 ${tc} 句 💪`;
+    $("pBar").style.width = Math.min(100, (tc % DAILY || (tc ? DAILY : 0)) / DAILY * 100) + "%";
+    $("pTheme").textContent = `Lv.${it.lv} ${it.label}（${it.cefr}）· ${it.theme}`;
+    $("nextBtn").textContent = "下一句 →";
+  } else {
+    const G = GROUPS[session.g];
+    $("pCount").textContent = `複習 ${session.idx+1} / ${G.items.length}`;
+    $("pBar").style.width = ((session.idx+1) / G.items.length * 100) + "%";
+    $("pTheme").textContent = `複習 · Lv.${G.lv} · ${G.theme}`;
+    $("nextBtn").textContent = session.idx === G.items.length-1 ? "完成 🎉" : "下一句 →";
+  }
+  $("pEn").textContent = it.en; $("pZh").textContent = it.zh;
+  $("nextBtn").disabled = true; $("playbackBtn").textContent = "🎙️ 錄我的聲音";
+  $("speakBtn").textContent = "🎤 換我念";
+  setFb("先按「聽一遍」，再按「換我念」");
+  setTimeout(() => speak(it.en), 250);
+}
+function nextCard(){
+  stopAll();
+  if(session.mode === "review"){
+    const G = GROUPS[session.g];
+    if(session.idx < G.items.length-1){ session.idx++; renderCard(); }
+    else { session = null; show("home"); popup(`<div style="font-size:48px">👏</div><h2>複習完成！</h2><p class="muted">多念一次，記得更牢。</p>`); }
+    return;
+  }
+  // 新句子：前進一句
+  const t = today();
+  if(S.todayDate !== t){ S.todayDate = t; S.todayCount = 0; }
+  S.todayCount += 1; S.pos += 1; session.count += 1;
+  const rewards = [];
+  if(S.todayCount === DAILY && S.lastDate !== t) rewards.push(...dayRewards(t));
+  if(S.pos % 100 === 0 && S.pos < SENT.length){
+    const n = SENT[S.pos];
+    rewards.push(`<div style="font-size:56px">🆙</div><h2>升級！Lv.${n.lv}</h2><p style="font-weight:800">${esc(n.label)}（${esc(n.cefr)}）</p><p class="muted">已經念完 ${S.pos} 句，接下來句子會再難一點。</p>`);
+  }
+  if(S.pos % 500 === 0){
+    S.houses += 1; pendingHouse = S.houses - 1;
+    rewards.push(`<h2>🏡 念完 ${S.pos} 句！</h2><canvas id="mHouse"></canvas><p style="font-size:20px;font-weight:800">解鎖貓咪的家：${HOUSES[(S.houses-1) % HOUSES.length]}</p>`);
+  }
+  save();
+  if(S.pos >= SENT.length){ session = null; show("home"); queue = rewards.concat([endHtml()]); nextPopup(); return; }
+  if(rewards.length || session.count % DAILY === 0){
+    const tc = S.todayCount;
+    rewards.push(`<div style="font-size:48px">${tc >= DAILY ? "💪" : "🙂"}</div><h2>${tc >= DAILY ? `今天已經念了 ${tc} 句！` : `今天念了 ${tc} 句`}</h2><p class="muted">${tc >= DAILY ? "還想練就繼續，多念的都會算進進度。" : `再 ${DAILY - tc} 句就拿到今天的星星。`}</p>
+      <div class="grid2" style="margin-top:10px"><button class="btn ghost" onclick="endSession()">休息一下</button><button class="btn orange" onclick="closeModal();renderCard()">繼續練 →</button></div>`);
+    queue = rewards; nextPopup(true); return;
+  }
+  renderCard();
+}
+function endSession(){ closeModal(); session = null; show("home"); }
+function closeModal(){ $("modal").classList.add("hidden"); }
+function dayRewards(t){
+  const out = [];
+  S.streak = (S.lastDate === yesterday()) ? S.streak + 1 : 1;
+  S.lastDate = t; S.daysDone += 1; S.stars += 1; S.best = Math.max(S.best, S.streak);
+  out.push(`<div style="font-size:54px">⭐</div><h2>今天的 10 句完成，得到一顆小星星！</h2><p class="muted">連續 ${S.streak} 天 · 累積 ${S.daysDone} 天</p>`);
+  if(S.streak % 5 === 0){
+    const cat = CATS[S.cats % CATS.length]; S.cats += 1; pendingCat = cat;
+    out.push(`<h2>✨ 5 顆星星變成了貓咪！</h2><canvas id="mCat"></canvas><p style="font-size:20px;font-weight:800">${cat.name}</p><p class="muted">連續 ${S.streak} 天，太厲害了</p>`);
+  }
+  if(S.daysDone % 10 === 0){
+    const it = ITEMS[S.items % ITEMS.length]; S.items += 1;
+    out.push(`<div style="font-size:64px">${it.ic}</div><h2>獲得 ${it.name}！</h2><p class="muted">累積滿 ${S.daysDone} 天的獎勵</p>`);
+  }
+  return out;
+}
+function endHtml(){
+  return `<div style="font-size:52px">📚</div><h2>目前的句子全部念完了！</h2><p class="muted">你已經念到 Lv.${LEVEL_DATA[LEVEL_DATA.length-1].lv}。跟 Claude 說「幫我加下一批英文句子」，就會補上更難的等級。現在可以先去「複習」頁加強。</p>`;
+}
+let queue = [], pendingCat = null, pendingHouse = null;
+function nextPopup(lastHasButtons){
+  if(!queue.length){ closeModal(); if(session && session.mode === "new") renderCard(); return; }
+  const html = queue.shift();
+  const isLast = !queue.length;
+  const custom = isLast && lastHasButtons;
+  $("modalBody").innerHTML = html + (custom ? "" : `<button class="btn orange" style="margin-top:10px" id="popNext">${queue.length ? "還有 →" : "太好了！"}</button>`);
+  $("modal").classList.remove("hidden");
+  const b = document.getElementById("popNext"); if(b) b.onclick = () => nextPopup(lastHasButtons);
+  const mc = document.getElementById("mCat"); if(mc && pendingCat) drawCat(mc, pendingCat);
+  const mh = document.getElementById("mHouse"); if(mh && pendingHouse !== null) drawHouse(mh, pendingHouse);
+}
+function popup(html){
+  $("modalBody").innerHTML = html + `<button class="btn orange" style="margin-top:10px" onclick="closeModal()">好</button>`;
+  $("modal").classList.remove("hidden");
+}
+
+/* ================= 畫面 ================= */
+function show(v){
+  ["home","practice","collection","review"].forEach(x => $("view-"+x).classList.toggle("hidden", x !== v));
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  document.querySelector("nav").classList.toggle("hidden", v === "practice");
+  if(v !== "practice"){ try{ speechSynthesis.cancel(); }catch(e){} render(); }
+  window.scrollTo(0,0);
+}
+function render(){
+  const st = liveStreak(), tc = todayCount(), c = curLv();
+  $("hdrStreak").textContent = "🔥 " + st + " 天"; $("hdrStars").textContent = "⭐ " + S.stars;
+  $("cefrLabel").textContent = `${c.label} · 約 CEFR ${c.cefr}`;
+  $("lvLabel").textContent = `Lv.${c.lv}`;
+  $("themeLabel").textContent = S.pos >= SENT.length ? "目前句庫已全部念完" : "現在的主題：" + c.theme;
+  const inLv = S.pos >= SENT.length ? 100 : S.pos % 100;
+  $("lvBar").style.width = inLv + "%";
+  $("lvText").textContent = `這一級 ${inLv} / 100 句 · 總共念了 ${S.pos} 句`;
+  $("todayNum").textContent = tc >= DAILY ? `${tc} 句 ✓` : `${tc} / ${DAILY}`;
+  $("todayBar").style.width = Math.min(100, tc / DAILY * 100) + "%";
+  $("todayTitle").textContent = tc >= DAILY ? "今天的目標完成了 🌟" : "今天的目標：10 句";
+  $("startBtn").textContent = tc >= DAILY ? "再多練幾句（進度照算）" : tc ? "繼續今天的練習" : "開始今天的練習";
+  drawCat($("homeCat"), S.cats ? CATS[(S.cats-1) % CATS.length] : CATS[0], !S.cats);
+  const toCat = 5 - (st % 5), toItem = 10 - (S.daysDone % 10), toLv = 100 - (S.pos % 100), toHouse = 500 - (S.pos % 500);
+  $("nextRewards").innerHTML =
+    `🆙 再 <b>${toLv}</b> 句 → 升到下一級<br>` +
+    `🐱 再連續 <b>${toCat}</b> 天 → ${CATS[S.cats % CATS.length].name}<br>` +
+    `${ITEMS[S.items % ITEMS.length].ic} 再 <b>${toItem}</b> 天 → ${ITEMS[S.items % ITEMS.length].name}<br>` +
+    `🏡 再 <b>${toHouse}</b> 句 → 解鎖一間貓咪的家` +
+    (S.best ? `<br><span class="muted">最長連續紀錄：${S.best} 天</span>` : "");
+  $("starWall").textContent = S.stars ? "⭐".repeat(Math.min(S.stars, 200)) + (S.stars > 200 ? " …" : "") : "還沒有星星，今天就拿第一顆吧！";
+  $("catCount").textContent = `（已收集 ${S.cats} 隻）`;
+  const cg = $("catGrid"); cg.innerHTML = "";
+  CATS.forEach((cat, i) => {
+    const owned = Math.floor(S.cats / CATS.length) + (i < S.cats % CATS.length ? 1 : 0);
+    const d = document.createElement("div"); d.className = "slot" + (owned ? "" : " locked");
+    const cv = document.createElement("canvas"); drawCat(cv, cat, !owned);
+    d.appendChild(cv); d.insertAdjacentHTML("beforeend", owned ? `${cat.name}${owned > 1 ? " ×"+owned : ""}` : "？？？");
+    cg.appendChild(d);
+  });
+  const ig = $("itemGrid"); ig.innerHTML = "";
+  ITEMS.forEach((it, i) => {
+    const owned = Math.floor(S.items / ITEMS.length) + (i < S.items % ITEMS.length ? 1 : 0);
+    ig.insertAdjacentHTML("beforeend", `<div class="item${owned ? "" : " locked"}"><span class="ic">${it.ic}</span>${owned ? it.name + (owned>1?" ×"+owned:"") : "？？？"}</div>`);
+  });
+  const ha = $("houseArea"); ha.innerHTML = "";
+  if(!S.houses) ha.innerHTML = `<div class="muted">念完 500 句就能幫貓咪們蓋第一個家 🏡</div>`;
+  else for(let i = 0; i < S.houses; i++){
+    const d = document.createElement("div"); d.className = "house"; d.style.flexDirection = "column"; d.style.alignItems = "center";
+    const cv = document.createElement("canvas"); cv.style.width = "112px"; cv.style.height = "96px"; cv.style.imageRendering = "pixelated"; drawHouse(cv, i);
+    d.appendChild(cv); d.insertAdjacentHTML("beforeend", `<div style="font-weight:700">${HOUSES[i % HOUSES.length]}</div>`); ha.appendChild(d);
+  }
+  const rl = $("reviewList"); rl.innerHTML = "";
+  const doneGroups = GROUPS.filter((G, i) => (i + 1) * 10 <= S.pos);
+  if(!doneGroups.length) rl.innerHTML = `<div class="muted">念完第一個主題（10 句）後，這裡就會出現可以複習的句子。</div>`;
+  for(let i = doneGroups.length - 1; i >= 0; i--){
+    const G = doneGroups[i], gi = GROUPS.indexOf(G);
+    rl.insertAdjacentHTML("beforeend", `<div class="list-day"><div><b>${esc(G.theme)}</b><div class="muted">Lv.${G.lv} ${esc(G.label)}</div></div><button class="btn small ghost" data-review="${gi}">複習</button></div>`);
+  }
+  document.querySelectorAll(".speed button").forEach(b => b.classList.toggle("on", Number(b.dataset.rate) === S.rate));
+}
+
+/* ================= 事件 ================= */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
+$("startBtn").onclick = startNew;
+$("quitBtn").onclick = () => { stopAll(); session = null; show("home"); };
+$("listenBtn").onclick = () => speak(current().en);
+$("speakBtn").onclick = onSpeak;
+$("nextBtn").onclick = nextCard;
+$("playbackBtn").onclick = onRecordBtn;
+document.querySelectorAll(".speed button").forEach(b => b.onclick = () => { S.rate = Number(b.dataset.rate); save(); render(); if(session) speak(current().en); });
+$("reviewList").onclick = e => { const b = e.target.closest("[data-review]"); if(b) startReview(Number(b.dataset.review)); };
+$("exportBtn").onclick = () => { $("backupBox").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("backupBox").select(); };
+$("importBtn").onclick = () => {
+  try{ const d = JSON.parse(decodeURIComponent(escape(atob($("backupBox").value.trim())))); if(typeof d.pos !== "number") throw 0; S = Object.assign({}, DEFAULT, d); save(); render(); popup(`<h2>✅ 已還原</h2><p class="muted">總共念了 ${S.pos} 句、${S.cats} 隻貓</p>`); }
+  catch(e){ popup(`<h2>備份碼不正確</h2><p class="muted">請確認整段都有貼上。</p>`); }
+};
+render();
+</script>
+</body>
+</html>

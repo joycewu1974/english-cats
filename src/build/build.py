@@ -8,3 +8,5 @@ for p in sorted((root/"parts").glob("lv*.js")):
 app = html.replace('<script src="sentences.js"></script>', "<script>\n"+sent+"\n</script>")
 (root.parent/"app.html").write_text(app)
 print("app.html", len(app))
+# GitHub Pages 直接用 index.html
+(root.parent/"index.html").write_text(app)
