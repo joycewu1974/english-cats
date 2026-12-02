@@ -329,7 +329,7 @@ function colorWords(target, marks){
   let mi = 0;
   return target.split(/\s+/).map(w => { const n = norm(w).length; const ok = n === 0 || marks.slice(mi, mi+n).every(Boolean); mi += n; return `<span class="${ok?'word-ok':'word-miss'}">${esc(w)}</span>`; }).join(" ");
 }
-function stopAll(){ try{ recog && recog.abort(); }catch(e){} recog = null; clearTimeout(recogTimer); stopRecording(); listening = false; }
+function stopAll(){ if(listening){ try{ recog && recog.abort(); }catch(e){} } clearTimeout(recogTimer); stopRecording(); listening = false; }
 
 /* 錄音（只給「錄我的聲音」用，和語音辨識分開，避免 iPhone 上麥克風被卡住） */
 let recStream = null;
@@ -361,49 +361,54 @@ async function onRecordBtn(){
   $("nextBtn").disabled = false;
 }
 
-/* 語音辨識：每次都建立新的辨識器，開始前先把上一個完全關掉 */
-let recogTimer = null;
+/* 語音辨識：iPhone 上重複建立辨識器常常第二次就失效，所以整個練習只建立一個、重複使用 */
+let recogTimer = null, recogItem = null, recogGot = false, lastErr = "";
+function ensureRecog(){
+  if(recog) return recog;
+  const r = new SR();
+  r.lang = "en-US"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 3;
+  r.onresult = e => {
+    recogGot = true;
+    const item = recogItem; if(!item) return;
+    let best = {pct:-1}, bestText = "";
+    [...e.results[e.results.length-1]].forEach(a => { const sc = score(item.en, a.transcript); if(sc.pct > best.pct){ best = sc; bestText = a.transcript; } });
+    showResult(item, bestText, best);
+  };
+  r.onerror = e => {
+    lastErr = e.error || "unknown";
+    if(e.error === "not-allowed" || e.error === "service-not-allowed") setFb("沒有拿到麥克風或語音辨識權限（"+lastErr+"）。請到「設定 → Safari → 麥克風」改成允許。", "bad");
+    else if(e.error === "no-speech") setFb("沒聽到聲音（no-speech），靠近手機一點再按一次「換我念」。", "bad");
+    else if(e.error === "audio-capture") setFb("麥克風被佔用（audio-capture）。關掉其他用麥克風的 App 再試。", "bad");
+    else if(e.error !== "aborted") setFb("辨識沒成功（"+lastErr+"），再按一次「換我念」。", "bad");
+  };
+  r.onend = () => {
+    clearTimeout(recogTimer);
+    listening = false;
+    $("speakBtn").textContent = "🎤 再念一次";
+    if(!recogGot && !$("feedback").classList.contains("bad")) setFb("沒聽到內容（結束代碼："+(lastErr||"none")+"），再按一次「換我念」。", "bad");
+    $("nextBtn").disabled = false;
+  };
+  recog = r; return r;
+}
 function onSpeak(){
-  const item = current();
   if(listening){ try{ recog && recog.stop(); }catch(e){} return; }
   if(mediaRec && mediaRec.state === "recording") stopRecording();
   speechSynthesis.cancel();
   if(!SR){ setFb("這個瀏覽器不支援語音辨識，請改用「錄我的聲音」自己比對，念完按下一句。", "bad"); $("nextBtn").disabled = false; return; }
-  try{ recog && recog.abort(); }catch(e){}
-  recog = null;
+  recogItem = current(); recogGot = false; lastErr = "";
   listening = true; $("speakBtn").innerHTML = '<span class="rec-dot"></span>念完按我';
   setFb("🎧 正在聽……請念出上面的句子");
-  // 等朗讀完全停下、上一個辨識器釋放麥克風後再開始
+  const r = ensureRecog();
   setTimeout(() => {
-    const r = new SR(); recog = r;
-    r.lang = "en-US"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 3;
-    let got = false;
-    r.onresult = e => {
-      got = true;
-      let best = {pct:-1}, bestText = "";
-      [...e.results[0]].forEach(a => { const sc = score(item.en, a.transcript); if(sc.pct > best.pct){ best = sc; bestText = a.transcript; } });
-      showResult(item, bestText, best);
-    };
-    r.onerror = e => {
-      if(e.error === "not-allowed" || e.error === "service-not-allowed") setFb("沒有拿到麥克風或語音辨識權限：請到「設定 → Safari → 麥克風」改成允許，或先用「錄我的聲音」。", "bad");
-      else if(e.error === "no-speech") setFb("沒聽到聲音，靠近手機一點再按一次「換我念」。", "bad");
-      else if(e.error === "audio-capture") setFb("麥克風被佔用了，關掉其他在用麥克風的 App 再試一次。", "bad");
-      else if(e.error !== "aborted") setFb("辨識沒成功，再按一次「換我念」試試，或直接按下一句。", "bad");
-    };
-    r.onend = () => {
-      clearTimeout(recogTimer);
-      if(recog !== r) return;
-      listening = false; recog = null;
-      $("speakBtn").textContent = "🎤 再念一次";
-      if(!got && !$("feedback").classList.contains("bad")) setFb("沒聽清楚，再按一次「換我念」。", "bad");
-      $("nextBtn").disabled = false;
-    };
     try{ r.start(); }
-    catch(e){ listening = false; recog = null; $("speakBtn").textContent = "🎤 換我念"; setFb("辨識啟動失敗，再按一次試試。", "bad"); $("nextBtn").disabled = false; return; }
-    // 保險：最多聽 12 秒
+    catch(e){
+      // 上一次還沒完全結束：先停掉，再重試一次
+      try{ r.abort(); }catch(_){}
+      setTimeout(() => { try{ r.start(); }catch(e2){ listening = false; $("speakBtn").textContent = "🎤 換我念"; setFb("辨識啟動失敗（"+(e2.name||"error")+"），請重新整理頁面再試。", "bad"); $("nextBtn").disabled = false; } }, 400);
+    }
     clearTimeout(recogTimer);
     recogTimer = setTimeout(() => { try{ r.stop(); }catch(e){} }, 12000);
-  }, 350);
+  }, 300);
 }
 function showResult(item, heard, r){
   const html = `你念的：<span class="heard">${esc(heard || "（沒聽到）")}</span><br>${colorWords(item.en, r.marks)} <b>${r.pct}%</b>`;
