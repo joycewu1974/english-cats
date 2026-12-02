@@ -171,7 +171,7 @@ I'm trying to pay off my debt before I buy anything big.|我想在買大東西�
 Investing scares me because I don't understand it.|投資讓我害怕，因為我不懂。
 Start small and learn as you go.|從小額開始，邊做邊學。
 Nobody gets rich overnight.|沒有人一夜致富。
-The best time to start was years ago. The next best time is now.|最好的開始時機是好幾年前，第二好的時機就是現在。`],
+I wish I'd started sooner, but starting now still counts.|真希望我早點開始，但現在開始也還算數。`],
 ["生活壓力",`I feel like I'm being pulled in a hundred directions.|我覺得自己被往一百個方向拉扯。
 I haven't had a day off in weeks.|我好幾個禮拜沒休假了。
 I can't remember the last time I really relaxed.|我想不起來上次真正放鬆是什麼時候。
