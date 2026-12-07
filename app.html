@@ -134,13 +134,20 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
           <button data-rate="1.05">正常</button>
         </div>
       </div>
+      <div class="row between" style="margin-bottom:12px">
+        <span class="muted">跟讀方式</span>
+        <div class="speed" id="modeBox">
+          <button data-mode="rec">錄音比對</button>
+          <button data-mode="auto">自動評分</button>
+        </div>
+      </div>
       <div class="grid2">
         <button class="btn" id="listenBtn">🔊 聽一遍</button>
         <button class="btn orange" id="speakBtn">🎤 換我念</button>
       </div>
       <div class="feedback" id="feedback">先按「聽一遍」，再按「換我念」</div>
       <div class="grid2">
-        <button class="btn ghost" id="playbackBtn">🎙️ 錄我的聲音</button>
+        <button class="btn ghost" id="playbackBtn" disabled>▶️ 再聽我的錄音</button>
         <button class="btn green" id="nextBtn" disabled>下一句 →</button>
       </div>
     </div>
@@ -5457,7 +5464,7 @@ const DAILY = 10;
 
 /* ================= 存檔 ================= */
 const KEY = "english-cats-v2";
-const DEFAULT = {pos: 0, todayDate: null, todayCount: 0, stars: 0, streak: 0, best: 0, lastDate: null, daysDone: 0, cats: 0, items: 0, houses: 0, rate: 0.9};
+const DEFAULT = {pos: 0, todayDate: null, todayCount: 0, stars: 0, streak: 0, best: 0, lastDate: null, daysDone: 0, cats: 0, items: 0, houses: 0, rate: 0.9, mode: null};
 let S = load();
 function load(){ try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign({}, DEFAULT, JSON.parse(raw)); }catch(e){} return Object.assign({}, DEFAULT); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -5501,87 +5508,103 @@ function colorWords(target, marks){
   let mi = 0;
   return target.split(/\s+/).map(w => { const n = norm(w).length; const ok = n === 0 || marks.slice(mi, mi+n).every(Boolean); mi += n; return `<span class="${ok?'word-ok':'word-miss'}">${esc(w)}</span>`; }).join(" ");
 }
-function stopAll(){ if(listening){ try{ recog && recog.abort(); }catch(e){} } clearTimeout(recogTimer); stopRecording(); listening = false; }
+function stopAll(){ if(listening){ try{ recog && recog.abort(); }catch(e){} } clearTimeout(recogTimer); clearTimeout(recTimer); stopRecording(); listening = false; }
 
-/* 錄音（只給「錄我的聲音」用，和語音辨識分開，避免 iPhone 上麥克風被卡住） */
-let recStream = null;
+/* ===== 麥克風：整個練習只開一次、保持開著（iPhone 上每句重開很容易失效） ===== */
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let micStream = null, recTimer = null, recogTimer = null, recogItem = null, recogGot = false, lastErr = "";
+const player = new Audio(); player.preload = "auto";
+let playerUnlocked = false;
+function unlockPlayer(){ if(playerUnlocked) return; playerUnlocked = true; try{ player.src = "data:audio/mp4;base64,AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbXA0MgAAAAhmcmVlAAAAAG1kYXQ="; const p = player.play(); if(p && p.catch) p.catch(()=>{}); player.pause(); }catch(e){} }
+async function getMic(){
+  if(micStream && micStream.getAudioTracks().some(t => t.readyState === "live")) return micStream;
+  micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
+  return micStream;
+}
+function releaseMic(){ try{ micStream && micStream.getTracks().forEach(t => t.stop()); }catch(e){} micStream = null; }
+function pickMime(){ const c = ["audio/mp4","audio/webm;codecs=opus","audio/webm"]; for(const m of c){ try{ if(window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }catch(e){} } return ""; }
 async function startRecording(){
+  if(!navigator.mediaDevices || !window.MediaRecorder) return "unsupported";
+  let stream;
+  try{ stream = await getMic(); }catch(e){ return (e && e.name) || "denied"; }
   try{
-    if(!navigator.mediaDevices || !window.MediaRecorder) return false;
-    recStream = await navigator.mediaDevices.getUserMedia({audio:true});
-    chunks = []; mediaRec = new MediaRecorder(recStream);
-    mediaRec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+    chunks = []; const mime = pickMime();
+    mediaRec = mime ? new MediaRecorder(stream, {mimeType: mime}) : new MediaRecorder(stream);
+    mediaRec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
     mediaRec.onstop = () => {
-      releaseMic();
+      if(!chunks.length){ setFb("沒有錄到聲音，再按一次「換我念」試試。", "bad"); $("nextBtn").disabled = false; return; }
       if(audioURL) URL.revokeObjectURL(audioURL);
       audioURL = URL.createObjectURL(new Blob(chunks, {type: mediaRec.mimeType || "audio/mp4"}));
-      $("playbackBtn").textContent = "🎙️ 再錄一次";
-      try{ new Audio(audioURL).play(); }catch(e){}
+      $("playbackBtn").disabled = false;
+      playMine();
+      setFb("▶️ 正在播放你的錄音。跟原音比一比：按「🔊 聽一遍」聽原音，覺得可以就按下一句。", "ok");
+      $("nextBtn").disabled = false;
     };
-    mediaRec.start(); return true;
-  }catch(e){ releaseMic(); return false; }
+    mediaRec.start(250);
+    return "ok";
+  }catch(e){ releaseMic(); return (e && e.name) || "error"; }
 }
-function releaseMic(){ try{ recStream && recStream.getTracks().forEach(t => t.stop()); }catch(e){} recStream = null; }
-function stopRecording(){ try{ if(mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); else releaseMic(); }catch(e){ releaseMic(); } }
-async function onRecordBtn(){
-  if(listening){ try{ recog && recog.abort(); }catch(e){} listening = false; }
-  if(mediaRec && mediaRec.state === "recording"){ stopRecording(); setFb("▶️ 正在播放你的錄音，跟原音比一比。", "ok"); return; }
-  speechSynthesis.cancel();
-  const ok = await startRecording();
-  if(ok){ $("playbackBtn").innerHTML = '<span class="rec-dot"></span>錄完按我'; setFb("🎙️ 錄音中……念完再按一次就會播放給你聽"); }
-  else setFb("沒辦法使用麥克風，請到手機設定允許瀏覽器使用麥克風。", "bad");
-  $("nextBtn").disabled = false;
+function stopRecording(){ try{ if(mediaRec && mediaRec.state !== "inactive") mediaRec.stop(); }catch(e){} }
+function playMine(){ if(!audioURL) return; try{ speechSynthesis.cancel(); player.src = audioURL; const p = player.play(); if(p && p.catch) p.catch(()=>{ setFb("錄好了，按「▶️ 再聽我的錄音」播放。", "ok"); }); }catch(e){} }
+
+async function onSpeak(){
+  unlockPlayer();
+  if(S.mode === "auto" && SR) return onAuto();
+  // 錄音比對模式
+  if(mediaRec && mediaRec.state === "recording"){ clearTimeout(recTimer); stopRecording(); listening = false; $("speakBtn").textContent = "🎤 再念一次"; return; }
+  speechSynthesis.cancel(); try{ player.pause(); }catch(e){}
+  const r = await startRecording();
+  if(r === "ok"){
+    listening = true; $("speakBtn").innerHTML = '<span class="rec-dot"></span>念完按我';
+    setFb("🎙️ 錄音中……念完再按一次（最多 15 秒）");
+    clearTimeout(recTimer); recTimer = setTimeout(() => { if(mediaRec && mediaRec.state === "recording"){ stopRecording(); listening = false; $("speakBtn").textContent = "🎤 再念一次"; } }, 15000);
+  } else if(r === "NotAllowedError" || r === "denied"){
+    setFb("沒有麥克風權限。iPhone 請到「設定 → Safari → 麥克風」選「允許」，再重新打開 App。", "bad"); $("nextBtn").disabled = false;
+  } else {
+    setFb("麥克風啟動失敗（"+r+"）。請關掉其他正在用麥克風的 App，重新打開這個頁面再試。", "bad"); $("nextBtn").disabled = false;
+  }
 }
 
-/* 語音辨識：iPhone 上重複建立辨識器常常第二次就失效，所以整個練習只建立一個、重複使用 */
-let recogTimer = null, recogItem = null, recogGot = false, lastErr = "";
+/* ===== 自動評分（語音辨識）：iPhone 上不穩定，失敗兩次就自動改回錄音比對 ===== */
+let autoFails = 0;
 function ensureRecog(){
   if(recog) return recog;
   const r = new SR();
   r.lang = "en-US"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 3;
   r.onresult = e => {
-    recogGot = true;
+    recogGot = true; autoFails = 0;
     const item = recogItem; if(!item) return;
     let best = {pct:-1}, bestText = "";
     [...e.results[e.results.length-1]].forEach(a => { const sc = score(item.en, a.transcript); if(sc.pct > best.pct){ best = sc; bestText = a.transcript; } });
     showResult(item, bestText, best);
   };
-  r.onerror = e => {
-    lastErr = e.error || "unknown";
-    if(e.error === "not-allowed" || e.error === "service-not-allowed") setFb("沒有拿到麥克風或語音辨識權限（"+lastErr+"）。請到「設定 → Safari → 麥克風」改成允許。", "bad");
-    else if(e.error === "no-speech") setFb("沒聽到聲音（no-speech），靠近手機一點再按一次「換我念」。", "bad");
-    else if(e.error === "audio-capture") setFb("麥克風被佔用（audio-capture）。關掉其他用麥克風的 App 再試。", "bad");
-    else if(e.error !== "aborted") setFb("辨識沒成功（"+lastErr+"），再按一次「換我念」。", "bad");
-  };
+  r.onerror = e => { lastErr = e.error || "unknown"; };
   r.onend = () => {
-    clearTimeout(recogTimer);
-    listening = false;
+    clearTimeout(recogTimer); listening = false;
     $("speakBtn").textContent = "🎤 再念一次";
-    if(!recogGot && !$("feedback").classList.contains("bad")) setFb("沒聽到內容（結束代碼："+(lastErr||"none")+"），再按一次「換我念」。", "bad");
+    if(!recogGot){
+      autoFails++;
+      if(autoFails >= 2){ setMode("rec"); setFb("這支手機的自動評分不太穩定（"+(lastErr||"沒有結果")+"），已幫你切換成「錄音比對」。按「換我念」開始錄音。", "bad"); }
+      else setFb("沒聽到內容（"+(lastErr||"沒有結果")+"），再按一次「換我念」。", "bad");
+    }
     $("nextBtn").disabled = false;
   };
   recog = r; return r;
 }
-function onSpeak(){
+function onAuto(){
   if(listening){ try{ recog && recog.stop(); }catch(e){} return; }
-  if(mediaRec && mediaRec.state === "recording") stopRecording();
   speechSynthesis.cancel();
-  if(!SR){ setFb("這個瀏覽器不支援語音辨識，請改用「錄我的聲音」自己比對，念完按下一句。", "bad"); $("nextBtn").disabled = false; return; }
   recogItem = current(); recogGot = false; lastErr = "";
   listening = true; $("speakBtn").innerHTML = '<span class="rec-dot"></span>念完按我';
   setFb("🎧 正在聽……請念出上面的句子");
   const r = ensureRecog();
   setTimeout(() => {
     try{ r.start(); }
-    catch(e){
-      // 上一次還沒完全結束：先停掉，再重試一次
-      try{ r.abort(); }catch(_){}
-      setTimeout(() => { try{ r.start(); }catch(e2){ listening = false; $("speakBtn").textContent = "🎤 換我念"; setFb("辨識啟動失敗（"+(e2.name||"error")+"），請重新整理頁面再試。", "bad"); $("nextBtn").disabled = false; } }, 400);
-    }
-    clearTimeout(recogTimer);
-    recogTimer = setTimeout(() => { try{ r.stop(); }catch(e){} }, 12000);
+    catch(e){ try{ r.abort(); }catch(_){} setTimeout(() => { try{ r.start(); }catch(e2){ listening = false; $("speakBtn").textContent = "🎤 換我念"; setMode("rec"); setFb("自動評分啟動失敗，已切換成「錄音比對」。", "bad"); $("nextBtn").disabled = false; } }, 400); }
+    clearTimeout(recogTimer); recogTimer = setTimeout(() => { try{ r.stop(); }catch(e){} }, 12000);
   }, 300);
 }
+function setMode(m){ S.mode = m; save(); document.querySelectorAll("#modeBox button").forEach(b => b.classList.toggle("on", b.dataset.mode === m)); }
 function showResult(item, heard, r){
   const html = `你念的：<span class="heard">${esc(heard || "（沒聽到）")}</span><br>${colorWords(item.en, r.marks)} <b>${r.pct}%</b>`;
   setFb((r.pct >= 70 ? "✅ 很棒！" : "再試一次，紅色的字多注意 👉 ") + html, r.pct >= 70 ? "ok" : "bad", true);
@@ -5615,9 +5638,9 @@ function renderCard(){
     $("nextBtn").textContent = session.idx === G.items.length-1 ? "完成 🎉" : "下一句 →";
   }
   $("pEn").textContent = it.en; $("pZh").textContent = it.zh;
-  $("nextBtn").disabled = true; $("playbackBtn").textContent = "🎙️ 錄我的聲音";
+  $("nextBtn").disabled = true; $("playbackBtn").disabled = true; if(audioURL){ URL.revokeObjectURL(audioURL); audioURL = null; }
   $("speakBtn").textContent = "🎤 換我念";
-  setFb("先按「聽一遍」，再按「換我念」");
+  setFb(S.mode === "auto" ? "先按「聽一遍」，再按「換我念」直接念，系統會幫你評分" : "先按「聽一遍」，再按「換我念」開始錄音，念完再按一次就會播放給你聽");
   setTimeout(() => speak(it.en), 250);
 }
 function nextCard(){
@@ -5652,7 +5675,7 @@ function nextCard(){
   }
   renderCard();
 }
-function endSession(){ closeModal(); session = null; show("home"); }
+function endSession(){ closeModal(); stopAll(); releaseMic(); session = null; show("home"); }
 function closeModal(){ $("modal").classList.add("hidden"); }
 function dayRewards(t){
   const out = [];
@@ -5747,24 +5770,26 @@ function render(){
     const G = doneGroups[i], gi = GROUPS.indexOf(G);
     rl.insertAdjacentHTML("beforeend", `<div class="list-day"><div><b>${esc(G.theme)}</b><div class="muted">Lv.${G.lv} ${esc(G.label)}</div></div><button class="btn small ghost" data-review="${gi}">複習</button></div>`);
   }
-  document.querySelectorAll(".speed button").forEach(b => b.classList.toggle("on", Number(b.dataset.rate) === S.rate));
+  document.querySelectorAll(".speed button[data-rate]").forEach(b => b.classList.toggle("on", Number(b.dataset.rate) === S.rate));
 }
 
 /* ================= 事件 ================= */
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
 $("startBtn").onclick = startNew;
-$("quitBtn").onclick = () => { stopAll(); session = null; show("home"); };
-$("listenBtn").onclick = () => speak(current().en);
+$("quitBtn").onclick = () => { stopAll(); releaseMic(); session = null; show("home"); };
+$("listenBtn").onclick = () => { unlockPlayer(); try{ player.pause(); }catch(e){} speak(current().en); };
 $("speakBtn").onclick = onSpeak;
 $("nextBtn").onclick = nextCard;
-$("playbackBtn").onclick = onRecordBtn;
-document.querySelectorAll(".speed button").forEach(b => b.onclick = () => { S.rate = Number(b.dataset.rate); save(); render(); if(session) speak(current().en); });
+$("playbackBtn").onclick = () => { unlockPlayer(); playMine(); };
+document.querySelectorAll("#modeBox button").forEach(b => b.onclick = () => { if(b.dataset.mode === "auto" && !SR){ setFb("這個瀏覽器沒有自動評分功能，請用「錄音比對」。", "bad"); return; } stopAll(); autoFails = 0; setMode(b.dataset.mode); setFb(b.dataset.mode === "auto" ? "已切換成自動評分：按「換我念」後直接念。" : "已切換成錄音比對：按「換我念」錄音，念完再按一次就會播放。"); });
+document.querySelectorAll(".speed button[data-rate]").forEach(b => b.onclick = () => { S.rate = Number(b.dataset.rate); save(); render(); if(session) speak(current().en); });
 $("reviewList").onclick = e => { const b = e.target.closest("[data-review]"); if(b) startReview(Number(b.dataset.review)); };
 $("exportBtn").onclick = () => { $("backupBox").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("backupBox").select(); };
 $("importBtn").onclick = () => {
   try{ const d = JSON.parse(decodeURIComponent(escape(atob($("backupBox").value.trim())))); if(typeof d.pos !== "number") throw 0; S = Object.assign({}, DEFAULT, d); save(); render(); popup(`<h2>✅ 已還原</h2><p class="muted">總共念了 ${S.pos} 句、${S.cats} 隻貓</p>`); }
   catch(e){ popup(`<h2>備份碼不正確</h2><p class="muted">請確認整段都有貼上。</p>`); }
 };
+setMode(S.mode || ((IS_IOS || !SR) ? "rec" : "auto"));
 render();
 </script>
 </body>
