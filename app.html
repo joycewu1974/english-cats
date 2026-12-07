@@ -176,6 +176,10 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       <div class="cats" id="catGrid"></div>
     </div>
     <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">💒 貓咪婚禮與家族</div>
+      <div id="familyArea"></div>
+    </div>
+    <div class="card">
       <div style="font-weight:800;margin-bottom:4px">貓咪用品</div>
       <div class="muted" style="margin-bottom:10px">念句子就能拿：貓咪 → 貓糧 → 玩具 → 窩，一輪一輪越來越難拿</div>
       <div style="font-weight:700;margin:6px 0">🍽️ 貓糧</div><div class="items" id="foodGrid"></div>
@@ -219,7 +223,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
   <button data-view="collection"><span>🐱</span>收集</button>
   <button data-view="review"><span>📚</span>複習</button>
 </nav>
-<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v3.4</div>
+<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v3.5</div>
 
 <div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
 
@@ -5534,7 +5538,7 @@ const DAILY = 10;
 
 /* ================= 存檔 ================= */
 const KEY = "english-cats-v2";
-const DEFAULT = {pos: 0, todayDate: null, todayCount: 0, stars: 0, streak: 0, best: 0, lastDate: null, daysDone: 0, cats: 0, items: 0, houses: 0, rate: 0.9, mode: null};
+const DEFAULT = {pos: 0, todayDate: null, todayCount: 0, stars: 0, streak: 0, best: 0, lastDate: null, daysDone: 0, cats: 0, items: 0, houses: 0, rate: 0.9, mode: null, couples: []};
 let S = load();
 function load(){ try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign({}, DEFAULT, JSON.parse(raw)); }catch(e){} return Object.assign({}, DEFAULT); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -5729,6 +5733,8 @@ function nextCard(){
   const rewards = [];
   if(S.todayCount === DAILY && S.lastDate !== t) rewards.push(...dayRewards(t));
   if(rewardsEarned(S.pos) > rewardsEarned(S.pos - 1)) rewards.push(rewardPopupHtml(rewardsEarned(S.pos) - 1));
+  (S.couples || []).forEach(c => { const n = Math.floor((S.pos - c.since) / KITTEN_EVERY); if(n >= 1 && n <= KITTEN_MAX && (S.pos - c.since) % KITTEN_EVERY === 0){ const kt = kittenOf(c.m, c.f, n); pendingCat = kt; rewards.push(`<h2>🍼 小貓出生了！</h2><canvas id="mCat"></canvas><p style="font-size:18px;font-weight:800">${kt.name}</p><p class="muted">${CATS[c.m].name} × ${CATS[c.f].name} 的第 ${n} 隻寶寶</p>`); } });
+  if(S.pos === MARRY_AT) rewards.push(`<div style="font-size:52px">💒</div><h2>解鎖貓咪婚禮！</h2><p class="muted">到「🐱 收集」頁，選一隻公貓和一隻母貓結婚，之後就會生小貓。</p>`);
   if(S.pos % 100 === 0 && S.pos < SENT.length){
     const n = SENT[S.pos];
     rewards.push(`<div style="font-size:56px">🆙</div><h2>升級！Lv.${n.lv}</h2><p style="font-weight:800">${esc(n.label)}（${esc(n.cefr)}）</p><p class="muted">已經念完 ${S.pos} 句，接下來句子會再難一點。</p>`);
@@ -5815,9 +5821,10 @@ function render(){
     const owned = ownedCount("cat", i, earned);
     const d = document.createElement("div"); d.className = "slot" + (owned ? "" : " locked");
     const cv = document.createElement("canvas"); drawCat(cv, cat, !owned);
-    d.appendChild(cv); d.insertAdjacentHTML("beforeend", owned ? `${cat.name}${owned > 1 ? " ×"+owned : ""}` : "？？？");
+    d.appendChild(cv); d.insertAdjacentHTML("beforeend", owned ? `${catGender(i)} ${cat.name}${owned > 1 ? " ×"+owned : ""}` : "？？？");
     cg.appendChild(d);
   });
+  renderFamily();
   [["food", FOODS, "foodGrid"], ["toy", TOYS, "toyGrid"], ["bed", BEDS, "bedGrid"]].forEach(([type, list, id]) => {
     const g = $(id); g.innerHTML = "";
     list.forEach((it, i) => { const owned = ownedCount(type, i, earned); g.insertAdjacentHTML("beforeend", `<div class="item${owned ? "" : " locked"}"><span class="ic">${it.ic}</span>${owned ? it.name + (owned>1?" ×"+owned:"") : "？？？"}</div>`); });
@@ -5887,6 +5894,51 @@ function checkTyping(){
 $("typeCheck").onclick = checkTyping;
 $("typeBox").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); checkTyping(); } });
 $("hideEn").onchange = () => { $("pEn").style.filter = $("hideEn").checked ? "blur(9px)" : ""; };
+
+/* ===== 貓咪婚禮：念到 500 句解鎖；一公一母結婚後，每再念 100 句生一隻小貓（每對最多 6 隻） ===== */
+const MARRY_AT = 500, KITTEN_EVERY = 100, KITTEN_MAX = 6;
+function catGender(i){ return i % 2 === 0 ? "♂" : "♀"; }
+function ownedCatIdx(){ const earned = rewardsEarned(S.pos), set = new Set(); for(let k = 0; k < earned; k++){ const r = rewardAt(k); if(r.type === "cat") set.add(r.idx % CATS.length); } return [...set]; }
+function shortName(c){ return c.name.replace(/^小/, "").replace(/貓$/, "").replace(/老師$/, ""); }
+function kittenOf(m, f, n){
+  const M = CATS[m], F = CATS[f];
+  return {name: `${shortName(M)}${shortName(F)}寶寶 ${n} 號`, b: n % 2 ? M.b : F.b, p: n % 2 ? F.p : M.p, w: F.w, e: n % 3 === 0 ? M.e : F.e, k: F.k, n: M.n};
+}
+function kittensFor(c){ return Math.min(KITTEN_MAX, Math.max(0, Math.floor((S.pos - c.since) / KITTEN_EVERY))); }
+function renderFamily(){
+  const box = $("familyArea"); if(!box) return;
+  if(!S.couples) S.couples = [];
+  if(S.pos < MARRY_AT){ box.innerHTML = `<div class="muted">念到 ${MARRY_AT} 句就能讓一隻公貓和一隻母貓結婚，之後會生小貓喔！（還差 ${MARRY_AT - S.pos} 句）</div>`; return; }
+  const married = new Set(S.couples.flatMap(c => [c.m, c.f]));
+  const owned = ownedCatIdx().filter(i => !married.has(i));
+  const males = owned.filter(i => catGender(i) === "♂"), females = owned.filter(i => catGender(i) === "♀");
+  let html = `<div class="muted" style="margin-bottom:8px">選一隻公貓和一隻母貓結婚，之後每多念 ${KITTEN_EVERY} 句就會生一隻小貓（每對最多 ${KITTEN_MAX} 隻）。</div>`;
+  if(males.length && females.length){
+    html += `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <select id="selM" style="flex:1;min-width:0;font-size:16px;padding:8px;border-radius:10px">${males.map(i => `<option value="${i}">♂ ${CATS[i].name}</option>`).join("")}</select>
+      <select id="selF" style="flex:1;min-width:0;font-size:16px;padding:8px;border-radius:10px">${females.map(i => `<option value="${i}">♀ ${CATS[i].name}</option>`).join("")}</select>
+      <button class="btn small orange" id="marryBtn">💍 結婚</button></div>`;
+  } else html += `<div class="muted" style="margin-bottom:10px">目前沒有可以配對的${males.length ? "母貓" : "公貓"}，再多收集幾隻貓咪吧！</div>`;
+  if(!S.couples.length) html += `<div class="muted">還沒有貓咪夫妻。</div>`;
+  box.innerHTML = html;
+  S.couples.forEach((c, ci) => {
+    const wrap = document.createElement("div"); wrap.style.cssText = "background:#f4eee2;border-radius:14px;padding:10px;margin-top:10px";
+    const n = kittensFor(c), toNext = n >= KITTEN_MAX ? null : KITTEN_EVERY - ((S.pos - c.since) % KITTEN_EVERY);
+    wrap.innerHTML = `<div style="font-weight:800;margin-bottom:6px">💞 ${CATS[c.m].name} ♂ × ${CATS[c.f].name} ♀</div><div class="row" style="gap:6px;flex-wrap:wrap" id="fam${ci}"></div><div class="muted" style="margin-top:6px">${toNext === null ? "小貓已經生滿 6 隻了 🎉" : `再念 ${toNext} 句會生下一隻小貓`}</div>`;
+    box.appendChild(wrap);
+    const row = wrap.querySelector("#fam" + ci);
+    const add = (cat, label, size) => { const d = document.createElement("div"); d.style.cssText = "text-align:center;font-size:11px;width:" + (size + 8) + "px"; const cv = document.createElement("canvas"); cv.style.cssText = `width:${size}px;height:${size}px;image-rendering:pixelated;display:block;margin:0 auto`; drawCat(cv, cat, false); d.appendChild(cv); d.insertAdjacentHTML("beforeend", label); row.appendChild(d); };
+    add(CATS[c.m], "爸爸", 56); add(CATS[c.f], "媽媽", 56);
+    for(let k = 1; k <= n; k++) add(kittenOf(c.m, c.f, k), kittenOf(c.m, c.f, k).name, 40);
+  });
+  const mb = document.getElementById("marryBtn");
+  if(mb) mb.onclick = () => {
+    const m = Number($("selM").value), f = Number($("selF").value);
+    S.couples.push({m, f, since: S.pos}); save(); renderFamily();
+    pendingCat = CATS[f];
+    popup(`<div style="font-size:52px">💒</div><h2>${CATS[m].name} 和 ${CATS[f].name} 結婚了！</h2><p class="muted">再念 ${KITTEN_EVERY} 句，就會生下第一隻小貓。</p>`);
+  };
+}
 
 setMode(S.mode || ((IS_IOS || !SR) ? "rec" : "auto"));
 render();
