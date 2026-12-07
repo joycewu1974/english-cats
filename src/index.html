@@ -126,6 +126,17 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       <div class="muted" style="margin-top:14px" id="pTheme"></div>
       <div class="en" id="pEn"></div>
       <div class="zh" id="pZh"></div>
+      <div style="background:#f4eee2;border-radius:14px;padding:10px;margin-bottom:14px">
+        <div class="row between" style="margin-bottom:6px">
+          <span style="font-weight:800;font-size:15px">✍️ 打一遍</span>
+          <label class="row" style="gap:6px;font-size:13px;color:var(--soft)"><input type="checkbox" id="hideEn" style="width:18px;height:18px"> 遮住英文挑戰</label>
+        </div>
+        <div class="row" style="gap:8px">
+          <input id="typeBox" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="照著上面的句子打一遍" style="flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line)">
+          <button class="btn small" id="typeCheck">檢查</button>
+        </div>
+        <div id="typeResult" style="margin-top:8px;font-size:15px;min-height:20px"></div>
+      </div>
       <div class="row between" style="margin-bottom:12px">
         <span class="muted">語速</span>
         <div class="speed">
@@ -208,7 +219,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
   <button data-view="collection"><span>🐱</span>收集</button>
   <button data-view="review"><span>📚</span>複習</button>
 </nav>
-<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v3.3</div>
+<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v3.4</div>
 
 <div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
 
@@ -525,6 +536,7 @@ function renderCard(){
     $("nextBtn").textContent = session.idx === G.items.length-1 ? "完成 🎉" : "下一句 →";
   }
   $("pEn").textContent = it.en; $("pZh").textContent = it.zh;
+  $("typeBox").value = ""; $("typeResult").innerHTML = ""; $("pEn").style.filter = $("hideEn").checked ? "blur(9px)" : "";
   $("nextBtn").disabled = true; $("playbackBtn").disabled = true; if(audioURL){ URL.revokeObjectURL(audioURL); audioURL = null; }
   $("speakBtn").textContent = "🎤 換我念";
   setFb(S.mode === "auto" ? "先按「聽一遍」，再按「換我念」直接念，系統會幫你評分" : "先按「聽一遍」，再按「換我念」開始錄音，念完再按一次就會播放給你聽");
@@ -689,6 +701,20 @@ $("micTestBtn").onclick = async () => {
   };
   requestAnimationFrame(tick);
 };
+
+function checkTyping(){
+  if(!session) return;
+  const it = current(), typed = $("typeBox").value.trim();
+  if(!typed){ $("typeResult").textContent = "先打打看再按檢查喔。"; return; }
+  const r = score(it.en, typed);
+  const extra = norm(typed).length > norm(it.en).length + 1;
+  if(r.pct === 100 && !extra){ $("typeResult").innerHTML = '<span class="word-ok">✅ 完全正確！</span>'; $("pEn").style.filter = ""; }
+  else { $("typeResult").innerHTML = `${r.pct}% · 正確答案：${colorWords(it.en, r.marks)}<br><span class="muted">紅色的字是漏打或拼錯的，再打一次試試</span>`; $("pEn").style.filter = ""; }
+  $("nextBtn").disabled = false;
+}
+$("typeCheck").onclick = checkTyping;
+$("typeBox").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); checkTyping(); } });
+$("hideEn").onchange = () => { $("pEn").style.filter = $("hideEn").checked ? "blur(9px)" : ""; };
 
 setMode(S.mode || ((IS_IOS || !SR) ? "rec" : "auto"));
 render();
