@@ -126,6 +126,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       <div class="muted" style="margin-top:14px" id="pTheme"></div>
       <div class="en" id="pEn"></div>
       <div class="zh" id="pZh"></div>
+      <button class="btn small ghost hidden" id="playAllBtn" style="margin-bottom:12px">▶️ 整段播放（正常語速）</button>
       <div style="background:#f4eee2;border-radius:14px;padding:10px;margin-bottom:14px">
         <div class="row between" style="margin-bottom:6px">
           <span style="font-weight:800;font-size:15px">✍️ 打一遍</span>
@@ -193,6 +194,21 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
   </section>
 
   <!-- REVIEW -->
+  <section id="view-adv" class="hidden">
+    <div class="card">
+      <div style="font-weight:800;font-size:18px;margin-bottom:4px">🎧 第二階段：進階練習</div>
+      <div class="muted">新聞聽力：先按「整段播放」用正常語速聽完整篇，再一句一句跟讀、打字。情境對話：A、B 兩個角色用不同聲音念，練習在國外生活會遇到的場面。進階練習念的每一句，也會算進貓咪獎勵。</div>
+    </div>
+    <div class="card"><div style="font-weight:800;margin-bottom:6px">📰 新聞聽力</div><div id="newsList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:6px">💬 生活情境對話</div><div id="dialogList"></div></div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">🗣️ 跟 Claude 用英文聊天</div>
+      <div class="muted" style="margin-bottom:8px">打開 Claude App 的語音模式，先貼上下面這段話，就能開始英文對話練習。</div>
+      <textarea id="voicePrompt" readonly style="min-height:150px">Please be my English conversation partner. Speak naturally but a little slowly, like a friendly American. Keep your replies short (2–3 sentences) and always end with a question so I keep talking. Today's topic: [daily life / travel / news / work]. If I make a mistake, first answer naturally, then gently say: "A more natural way to say that is..." At the end, give me 3 useful phrases from our chat.</textarea>
+      <button class="btn small ghost" id="copyPrompt" style="margin-top:8px">複製這段話</button>
+    </div>
+  </section>
+
   <section id="view-review" class="hidden">
     <div class="card">
       <div style="font-weight:800;margin-bottom:6px">複習念過的主題</div>
@@ -221,13 +237,15 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
 <nav>
   <button data-view="home" class="on"><span>🏠</span>今天</button>
   <button data-view="collection"><span>🐱</span>收集</button>
+  <button data-view="adv"><span>🎧</span>進階</button>
   <button data-view="review"><span>📚</span>複習</button>
 </nav>
-<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v3.5</div>
+<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v4.0</div>
 
 <div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
 
 <script src="sentences.js"></script>
+<script src="advanced.js"></script>
 <script>
 /* ================= 像素貓（原創設計） ================= */
 const CAT_MAP = [
@@ -311,6 +329,7 @@ const RTYPE_NAME = {cat:"貓咪", food:"貓糧", toy:"玩具", bed:"窩"};
 // 第 k 個獎勵需要多少句：前 8 個每 10 句，之後每 8 個間隔多 5 句
 function rewardGap(k){ return 10 + 5 * Math.floor(k / 8); }
 function rewardThreshold(k){ let t = 0; for(let i = 0; i <= k; i++) t += rewardGap(i); return t; }
+function totalDone(){ return (S.pos || 0) + (S.extra || 0); }
 function rewardsEarned(pos){ let k = 0; while(rewardThreshold(k) <= pos) k++; return k; }
 function rarity(k){ return k < 16 ? "普通" : k < 40 ? "稀有 ✨" : k < 80 ? "史詩 💜" : "傳說 🌟"; }
 function rewardAt(k){
@@ -366,7 +385,7 @@ const DAILY = 10;
 
 /* ================= 存檔 ================= */
 const KEY = "english-cats-v2";
-const DEFAULT = {pos: 0, todayDate: null, todayCount: 0, stars: 0, streak: 0, best: 0, lastDate: null, daysDone: 0, cats: 0, items: 0, houses: 0, rate: 0.9, mode: null, couples: []};
+const DEFAULT = {pos: 0, todayDate: null, todayCount: 0, stars: 0, streak: 0, best: 0, lastDate: null, daysDone: 0, cats: 0, items: 0, houses: 0, rate: 0.9, mode: null, couples: [], extra: 0, advDone: {}};
 let S = load();
 function load(){ try{ const raw = localStorage.getItem(KEY); if(raw) return Object.assign({}, DEFAULT, JSON.parse(raw)); }catch(e){} return Object.assign({}, DEFAULT); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -384,11 +403,11 @@ function pickVoice(){
   voice = vs.find(v => /Samantha|Ava|Allison|Google US English|Jenny|Aria/i.test(v.name)) || vs[0] || null;
 }
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(text){
+function speak(text, sp){
   if(!("speechSynthesis" in window)){ setFb("這個瀏覽器不支援朗讀，請改用 Safari 或 Chrome", "bad"); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = S.rate; if(voice) u.voice = voice;
+  u.lang = "en-US"; u.rate = S.rate; if(voice) u.voice = voice; if(sp === "A") u.pitch = 0.85; else if(sp === "B") u.pitch = 1.25;
   speechSynthesis.speak(u);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -516,13 +535,14 @@ function showResult(item, heard, r){
 /* ================= 練習流程 ================= */
 const $ = id => document.getElementById(id);
 let session = null; // {mode:'new'} 或 {mode:'review', g, idx}
-function current(){ return session.mode === "new" ? SENT[S.pos] : GROUPS[session.g].items[session.idx]; }
+function current(){ return session.mode === "new" ? SENT[S.pos] : session.mode === "list" ? session.items[session.idx] : GROUPS[session.g].items[session.idx]; }
 function setFb(msg, cls, html){ const f = $("feedback"); f.className = "feedback" + (cls ? " "+cls : ""); if(html) f.innerHTML = msg; else f.textContent = msg; }
 
 function startNew(){
   if(S.pos >= SENT.length){ popup(endHtml()); return; }
   session = {mode: "new", count: 0}; show("practice"); renderCard();
 }
+function startAdv(kind, id){ const src = (kind === "news" ? ADV_NEWS : ADV_DIALOGS).find(x => x.id === id); session = {mode: "list", kind, id, title: src.title, items: src.items, idx: 0}; show("practice"); renderCard(); }
 function startReview(g){ session = {mode: "review", g, idx: 0}; show("practice"); renderCard(); }
 function renderCard(){
   const it = current();
@@ -532,6 +552,12 @@ function renderCard(){
     $("pBar").style.width = Math.min(100, (tc % DAILY || (tc ? DAILY : 0)) / DAILY * 100) + "%";
     $("pTheme").textContent = `Lv.${it.lv} ${it.label}（${it.cefr}）· ${it.theme}`;
     $("nextBtn").textContent = "下一句 →";
+  } else if(session.mode === "list"){
+    const n = session.items.length;
+    $("pCount").textContent = `${session.idx+1} / ${n}`;
+    $("pBar").style.width = ((session.idx+1) / n * 100) + "%";
+    $("pTheme").textContent = (session.kind === "news" ? "📰 新聞聽力 · " : "💬 情境對話 · ") + session.title + (it.sp ? `　｜　角色 ${it.sp}${it.sp === "B" ? "（換你當這個角色）" : ""}` : "");
+    $("nextBtn").textContent = session.idx === n-1 ? "完成 🎉" : "下一句 →";
   } else {
     const G = GROUPS[session.g];
     $("pCount").textContent = `複習 ${session.idx+1} / ${G.items.length}`;
@@ -539,15 +565,23 @@ function renderCard(){
     $("pTheme").textContent = `複習 · Lv.${G.lv} · ${G.theme}`;
     $("nextBtn").textContent = session.idx === G.items.length-1 ? "完成 🎉" : "下一句 →";
   }
-  $("pEn").textContent = it.en; $("pZh").textContent = it.zh;
+  $("pEn").textContent = (it.sp ? it.sp + ": " : "") + it.en; $("pZh").textContent = it.zh;
+  $("playAllBtn").classList.toggle("hidden", !(session.mode === "list" && session.kind === "news"));
   $("typeBox").value = ""; $("typeResult").innerHTML = ""; $("pEn").style.filter = $("hideEn").checked ? "blur(9px)" : "";
   $("nextBtn").disabled = true; $("playbackBtn").disabled = true; if(audioURL){ URL.revokeObjectURL(audioURL); audioURL = null; }
   $("speakBtn").textContent = "🎤 換我念";
   setFb(S.mode === "auto" ? "先按「聽一遍」，再按「換我念」直接念，系統會幫你評分" : "先按「聽一遍」，再按「換我念」開始錄音，念完再按一次就會播放給你聽");
-  setTimeout(() => speak(it.en), 250);
+  setTimeout(() => speak(it.en, it.sp), 250);
 }
 function nextCard(){
   stopAll();
+  if(session.mode === "list"){
+    S.extra = (S.extra || 0) + 1;
+    const rewards = progressRewards();
+    if(session.idx < session.items.length-1){ session.idx++; save(); if(rewards.length){ queue = rewards; nextPopup(); } else renderCard(); }
+    else { S.advDone[session.id] = true; save(); const title = session.title; session = null; show("adv"); queue = rewards.concat([`<div style="font-size:48px">🎉</div><h2>完成「${title}」！</h2><p class="muted">可以再挑一篇繼續練。</p>`]); nextPopup(); }
+    return;
+  }
   if(session.mode === "review"){
     const G = GROUPS[session.g];
     if(session.idx < G.items.length-1){ session.idx++; renderCard(); }
@@ -560,9 +594,7 @@ function nextCard(){
   S.todayCount += 1; S.pos += 1; session.count += 1;
   const rewards = [];
   if(S.todayCount === DAILY && S.lastDate !== t) rewards.push(...dayRewards(t));
-  if(rewardsEarned(S.pos) > rewardsEarned(S.pos - 1)) rewards.push(rewardPopupHtml(rewardsEarned(S.pos) - 1));
-  (S.couples || []).forEach(c => { const n = Math.floor((S.pos - c.since) / KITTEN_EVERY); if(n >= 1 && n <= KITTEN_MAX && (S.pos - c.since) % KITTEN_EVERY === 0){ const kt = kittenOf(c.m, c.f, n); pendingCat = kt; rewards.push(`<h2>🍼 小貓出生了！</h2><canvas id="mCat"></canvas><p style="font-size:18px;font-weight:800">${kt.name}</p><p class="muted">${CATS[c.m].name} × ${CATS[c.f].name} 的第 ${n} 隻寶寶</p>`); } });
-  if(S.pos === MARRY_AT) rewards.push(`<div style="font-size:52px">💒</div><h2>解鎖貓咪婚禮！</h2><p class="muted">到「🐱 收集」頁，選一隻公貓和一隻母貓結婚，之後就會生小貓。</p>`);
+  rewards.push(...progressRewards());
   if(S.pos % 100 === 0 && S.pos < SENT.length){
     const n = SENT[S.pos];
     rewards.push(`<div style="font-size:56px">🆙</div><h2>升級！Lv.${n.lv}</h2><p style="font-weight:800">${esc(n.label)}（${esc(n.cefr)}）</p><p class="muted">已經念完 ${S.pos} 句，接下來句子會再難一點。</p>`);
@@ -583,6 +615,13 @@ function nextCard(){
 }
 function endSession(){ closeModal(); stopAll(); releaseMic(); session = null; show("home"); }
 function closeModal(){ $("modal").classList.add("hidden"); }
+function progressRewards(){
+  const rewards = [], T = totalDone();
+  if(rewardsEarned(T) > rewardsEarned(T - 1)) rewards.push(rewardPopupHtml(rewardsEarned(T) - 1));
+  (S.couples || []).forEach(c => { const n = Math.floor((T - c.since) / KITTEN_EVERY); if(n >= 1 && n <= KITTEN_MAX && (T - c.since) % KITTEN_EVERY === 0){ const kt = kittenOf(c.m, c.f, n); pendingCat = kt; rewards.push(`<h2>🍼 小貓出生了！</h2><canvas id="mCat"></canvas><p style="font-size:18px;font-weight:800">${kt.name}</p><p class="muted">${CATS[c.m].name} × ${CATS[c.f].name} 的第 ${n} 隻寶寶</p>`); } });
+  if(T === MARRY_AT) rewards.push(`<div style="font-size:52px">💒</div><h2>解鎖貓咪婚禮！</h2><p class="muted">到「🐱 收集」頁，選一隻公貓和一隻母貓結婚，之後就會生小貓。</p>`);
+  return rewards;
+}
 function dayRewards(t){
   const out = [];
   S.streak = (S.lastDate === yesterday()) ? S.streak + 1 : 1;
@@ -595,7 +634,7 @@ function endHtml(){
 }
 let queue = [], pendingCat = null, pendingHouse = null;
 function nextPopup(lastHasButtons){
-  if(!queue.length){ closeModal(); if(session && session.mode === "new") renderCard(); return; }
+  if(!queue.length){ closeModal(); if(session && (session.mode === "new" || session.mode === "list")) renderCard(); return; }
   const html = queue.shift();
   const isLast = !queue.length;
   const custom = isLast && lastHasButtons;
@@ -612,7 +651,7 @@ function popup(html){
 
 /* ================= 畫面 ================= */
 function show(v){
-  ["home","practice","collection","review"].forEach(x => $("view-"+x).classList.toggle("hidden", x !== v));
+  ["home","practice","collection","review","adv"].forEach(x => $("view-"+x).classList.toggle("hidden", x !== v));
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
   document.querySelector("nav").classList.toggle("hidden", v === "practice");
   if(v !== "practice"){ try{ speechSynthesis.cancel(); }catch(e){} render(); }
@@ -631,11 +670,11 @@ function render(){
   $("todayBar").style.width = Math.min(100, tc / DAILY * 100) + "%";
   $("todayTitle").textContent = tc >= DAILY ? "今天的目標完成了 🌟" : "今天的目標：10 句";
   $("startBtn").textContent = tc >= DAILY ? "再多練幾句（進度照算）" : tc ? "繼續今天的練習" : "開始今天的練習";
-  const earned = rewardsEarned(S.pos);
+  const earned = rewardsEarned(totalDone());
   let lastCatK = -1; for(let k = 0; k < earned; k++) if(rewardAt(k).type === "cat") lastCatK = k;
   drawCat($("homeCat"), lastCatK >= 0 ? rewardAt(lastCatK).item : CATS[0], lastCatK < 0);
   const toLv = 100 - (S.pos % 100), toHouse = 500 - (S.pos % 500);
-  const nr = rewardAt(earned), toR = rewardThreshold(earned) - S.pos;
+  const nr = rewardAt(earned), toR = rewardThreshold(earned) - totalDone();
   $("nextRewards").innerHTML =
     `${nr.type === "cat" ? "🐱" : nr.item.ic} 再念 <b>${toR}</b> 句 → ${RTYPE_NAME[nr.type]}：${nr.type === "cat" ? nr.item.name : nr.item.name}<br>` +
     `🆙 再 <b>${toLv}</b> 句 → 升到下一級<br>` +
@@ -653,6 +692,7 @@ function render(){
     cg.appendChild(d);
   });
   renderFamily();
+  renderAdv();
   [["food", FOODS, "foodGrid"], ["toy", TOYS, "toyGrid"], ["bed", BEDS, "bedGrid"]].forEach(([type, list, id]) => {
     const g = $(id); g.innerHTML = "";
     list.forEach((it, i) => { const owned = ownedCount(type, i, earned); g.insertAdjacentHTML("beforeend", `<div class="item${owned ? "" : " locked"}"><span class="ic">${it.ic}</span>${owned ? it.name + (owned>1?" ×"+owned:"") : "？？？"}</div>`); });
@@ -678,12 +718,12 @@ function render(){
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
 $("startBtn").onclick = startNew;
 $("quitBtn").onclick = () => { stopAll(); releaseMic(); session = null; show("home"); };
-$("listenBtn").onclick = () => { unlockPlayer(); try{ player.pause(); }catch(e){} speak(current().en); };
+$("listenBtn").onclick = () => { unlockPlayer(); try{ player.pause(); }catch(e){} speak(current().en, current().sp); };
 $("speakBtn").onclick = onSpeak;
 $("nextBtn").onclick = nextCard;
 $("playbackBtn").onclick = () => { unlockPlayer(); playMine(); };
 document.querySelectorAll("#modeBox button").forEach(b => b.onclick = () => { if(b.dataset.mode === "auto" && !SR){ setFb("這個瀏覽器沒有自動評分功能，請用「錄音比對」。", "bad"); return; } stopAll(); autoFails = 0; setMode(b.dataset.mode); setFb(b.dataset.mode === "auto" ? "已切換成自動評分：按「換我念」後直接念。" : "已切換成錄音比對：按「換我念」錄音，念完再按一次就會播放。"); });
-document.querySelectorAll(".speed button[data-rate]").forEach(b => b.onclick = () => { S.rate = Number(b.dataset.rate); save(); render(); if(session) speak(current().en); });
+document.querySelectorAll(".speed button[data-rate]").forEach(b => b.onclick = () => { S.rate = Number(b.dataset.rate); save(); render(); if(session) speak(current().en, current().sp); });
 $("reviewList").onclick = e => { const b = e.target.closest("[data-review]"); if(b) startReview(Number(b.dataset.review)); };
 $("exportBtn").onclick = () => { $("backupBox").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("backupBox").select(); };
 $("importBtn").onclick = () => {
@@ -726,17 +766,17 @@ $("hideEn").onchange = () => { $("pEn").style.filter = $("hideEn").checked ? "bl
 /* ===== 貓咪婚禮：念到 500 句解鎖；一公一母結婚後，每再念 100 句生一隻小貓（每對最多 6 隻） ===== */
 const MARRY_AT = 500, KITTEN_EVERY = 100, KITTEN_MAX = 6;
 function catGender(i){ return i % 2 === 0 ? "♂" : "♀"; }
-function ownedCatIdx(){ const earned = rewardsEarned(S.pos), set = new Set(); for(let k = 0; k < earned; k++){ const r = rewardAt(k); if(r.type === "cat") set.add(r.idx % CATS.length); } return [...set]; }
+function ownedCatIdx(){ const earned = rewardsEarned(totalDone()), set = new Set(); for(let k = 0; k < earned; k++){ const r = rewardAt(k); if(r.type === "cat") set.add(r.idx % CATS.length); } return [...set]; }
 function shortName(c){ return c.name.replace(/^小/, "").replace(/貓$/, "").replace(/老師$/, ""); }
 function kittenOf(m, f, n){
   const M = CATS[m], F = CATS[f];
   return {name: `${shortName(M)}${shortName(F)}寶寶 ${n} 號`, b: n % 2 ? M.b : F.b, p: n % 2 ? F.p : M.p, w: F.w, e: n % 3 === 0 ? M.e : F.e, k: F.k, n: M.n};
 }
-function kittensFor(c){ return Math.min(KITTEN_MAX, Math.max(0, Math.floor((S.pos - c.since) / KITTEN_EVERY))); }
+function kittensFor(c){ return Math.min(KITTEN_MAX, Math.max(0, Math.floor((totalDone() - c.since) / KITTEN_EVERY))); }
 function renderFamily(){
   const box = $("familyArea"); if(!box) return;
   if(!S.couples) S.couples = [];
-  if(S.pos < MARRY_AT){ box.innerHTML = `<div class="muted">念到 ${MARRY_AT} 句就能讓一隻公貓和一隻母貓結婚，之後會生小貓喔！（還差 ${MARRY_AT - S.pos} 句）</div>`; return; }
+  if(totalDone() < MARRY_AT){ box.innerHTML = `<div class="muted">念到 ${MARRY_AT} 句就能讓一隻公貓和一隻母貓結婚，之後會生小貓喔！（還差 ${MARRY_AT - totalDone()} 句）</div>`; return; }
   const married = new Set(S.couples.flatMap(c => [c.m, c.f]));
   const owned = ownedCatIdx().filter(i => !married.has(i));
   const males = owned.filter(i => catGender(i) === "♂"), females = owned.filter(i => catGender(i) === "♀");
@@ -751,7 +791,7 @@ function renderFamily(){
   box.innerHTML = html;
   S.couples.forEach((c, ci) => {
     const wrap = document.createElement("div"); wrap.style.cssText = "background:#f4eee2;border-radius:14px;padding:10px;margin-top:10px";
-    const n = kittensFor(c), toNext = n >= KITTEN_MAX ? null : KITTEN_EVERY - ((S.pos - c.since) % KITTEN_EVERY);
+    const n = kittensFor(c), toNext = n >= KITTEN_MAX ? null : KITTEN_EVERY - ((totalDone() - c.since) % KITTEN_EVERY);
     wrap.innerHTML = `<div style="font-weight:800;margin-bottom:6px">💞 ${CATS[c.m].name} ♂ × ${CATS[c.f].name} ♀</div><div class="row" style="gap:6px;flex-wrap:wrap" id="fam${ci}"></div><div class="muted" style="margin-top:6px">${toNext === null ? "小貓已經生滿 6 隻了 🎉" : `再念 ${toNext} 句會生下一隻小貓`}</div>`;
     box.appendChild(wrap);
     const row = wrap.querySelector("#fam" + ci);
@@ -762,11 +802,24 @@ function renderFamily(){
   const mb = document.getElementById("marryBtn");
   if(mb) mb.onclick = () => {
     const m = Number($("selM").value), f = Number($("selF").value);
-    S.couples.push({m, f, since: S.pos}); save(); renderFamily();
+    S.couples.push({m, f, since: totalDone()}); save(); renderFamily();
     pendingCat = CATS[f];
     popup(`<div style="font-size:52px">💒</div><h2>${CATS[m].name} 和 ${CATS[f].name} 結婚了！</h2><p class="muted">再念 ${KITTEN_EVERY} 句，就會生下第一隻小貓。</p>`);
   };
 }
+
+function renderAdv(){
+  const mk = (arr, kind, id) => { const box = $(id); box.innerHTML = ""; arr.forEach(x => box.insertAdjacentHTML("beforeend", `<div class="list-day"><div><b>${S.advDone[x.id] ? "✅ " : ""}${esc(x.title)}</b><div class="muted">${x.items.length} 句</div></div><button class="btn small ghost" data-adv="${kind}:${x.id}">開始</button></div>`)); };
+  mk(ADV_NEWS, "news", "newsList"); mk(ADV_DIALOGS, "dialog", "dialogList");
+}
+document.getElementById("view-adv").addEventListener("click", e => { const b = e.target.closest("[data-adv]"); if(b){ const [k, id] = b.dataset.adv.split(":"); startAdv(k, id); } });
+$("copyPrompt").onclick = () => { const t = $("voicePrompt"); try{ navigator.clipboard.writeText(t.value).then(() => { $("copyPrompt").textContent = "已複製 ✓"; }, () => { t.select(); }); }catch(e){ t.select(); } };
+$("playAllBtn").onclick = () => {
+  if(!session || session.mode !== "list") return;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  session.items.forEach(x => { const u = new SpeechSynthesisUtterance(x.en); u.lang = "en-US"; u.rate = 1.0; if(voice) u.voice = voice; speechSynthesis.speak(u); });
+  setFb("正在用正常語速播放整篇，先專心聽懂大意。");
+};
 
 setMode(S.mode || ((IS_IOS || !SR) ? "rec" : "auto"));
 render();
