@@ -201,12 +201,6 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
     </div>
     <div class="card"><div style="font-weight:800;margin-bottom:6px">📰 新聞聽力</div><div id="newsList"></div></div>
     <div class="card"><div style="font-weight:800;margin-bottom:6px">💬 生活情境對話</div><div id="dialogList"></div></div>
-    <div class="card">
-      <div style="font-weight:800;margin-bottom:6px">🗣️ 跟 Claude 用英文聊天</div>
-      <div class="muted" style="margin-bottom:8px">打開 Claude App 的語音模式，先貼上下面這段話，就能開始英文對話練習。</div>
-      <textarea id="voicePrompt" readonly style="min-height:150px">Please be my English conversation partner. Speak naturally but a little slowly, like a friendly American. Keep your replies short (2–3 sentences) and always end with a question so I keep talking. Today's topic: [daily life / travel / news / work]. If I make a mistake, first answer naturally, then gently say: "A more natural way to say that is..." At the end, give me 3 useful phrases from our chat.</textarea>
-      <button class="btn small ghost" id="copyPrompt" style="margin-top:8px">複製這段話</button>
-    </div>
   </section>
 
   <section id="view-review" class="hidden">
@@ -240,7 +234,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
   <button data-view="adv"><span>🎧</span>進階</button>
   <button data-view="review"><span>📚</span>複習</button>
 </nav>
-<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v4.0</div>
+<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v4.1</div>
 
 <div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
 
@@ -813,7 +807,6 @@ function renderAdv(){
   mk(ADV_NEWS, "news", "newsList"); mk(ADV_DIALOGS, "dialog", "dialogList");
 }
 document.getElementById("view-adv").addEventListener("click", e => { const b = e.target.closest("[data-adv]"); if(b){ const [k, id] = b.dataset.adv.split(":"); startAdv(k, id); } });
-$("copyPrompt").onclick = () => { const t = $("voicePrompt"); try{ navigator.clipboard.writeText(t.value).then(() => { $("copyPrompt").textContent = "已複製 ✓"; }, () => { t.select(); }); }catch(e){ t.select(); } };
 $("playAllBtn").onclick = () => {
   if(!session || session.mode !== "list") return;
   try{ speechSynthesis.cancel(); }catch(e){}
