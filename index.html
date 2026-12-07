@@ -158,15 +158,18 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
     <div class="card">
       <div style="font-weight:800;margin-bottom:6px">我的小星星</div>
       <div class="stars" id="starWall"></div>
-      <div class="muted" style="margin-top:6px">每天念滿 10 句得一顆；連續 5 天 → 變成一隻像素貓</div>
+      <div class="muted" style="margin-top:6px">每天念滿 10 句得一顆小星星</div>
     </div>
     <div class="card">
       <div style="font-weight:800;margin-bottom:10px">貓咪圖鑑 <span class="muted" id="catCount"></span></div>
       <div class="cats" id="catGrid"></div>
     </div>
     <div class="card">
-      <div style="font-weight:800;margin-bottom:10px">貓咪用品 <span class="muted">（每累積 10 天得一樣）</span></div>
-      <div class="items" id="itemGrid"></div>
+      <div style="font-weight:800;margin-bottom:4px">貓咪用品</div>
+      <div class="muted" style="margin-bottom:10px">念句子就能拿：貓咪 → 貓糧 → 玩具 → 窩，一輪一輪越來越難拿</div>
+      <div style="font-weight:700;margin:6px 0">🍽️ 貓糧</div><div class="items" id="foodGrid"></div>
+      <div style="font-weight:700;margin:12px 0 6px">🧶 玩具</div><div class="items" id="toyGrid"></div>
+      <div style="font-weight:700;margin:12px 0 6px">🛏️ 窩與墊子</div><div class="items" id="bedGrid"></div>
     </div>
     <div class="card">
       <div style="font-weight:800;margin-bottom:6px">貓咪的家 <span class="muted">（每念完 500 句解鎖一間）</span></div>
@@ -205,7 +208,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
   <button data-view="collection"><span>🐱</span>收集</button>
   <button data-view="review"><span>📚</span>複習</button>
 </nav>
-<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v3.2</div>
+<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v3.3</div>
 
 <div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
 
@@ -5430,6 +5433,54 @@ const ITEMS = [
  {ic:"🧶", name:"毛線球"},{ic:"🐭", name:"玩具老鼠"},{ic:"🪶", name:"逗貓棒"},{ic:"🗼", name:"貓跳台"},{ic:"🎀", name:"小項圈"},
  {ic:"🥫", name:"貓罐頭"},{ic:"🪴", name:"貓草"},{ic:"📦", name:"紙箱"},{ic:"🧸", name:"抱枕"},{ic:"🪮", name:"梳子"}
 ];
+/* ===== 念句子拿獎勵：貓咪 → 貓糧 → 玩具 → 窩，越後面間隔越長 ===== */
+CATS.push(
+ {name:"薑黃貓", b:"#e3a24a", p:"#b9772c", w:"#fff1d6", e:"#4f9a5e", k:"#f2b0a0", n:"#d97a80"},
+ {name:"巧克力貓", b:"#6b4630", p:"#4a2f20", w:"#a37a5c", e:"#ffd84a", k:"#c98a7a", n:"#b06a6a"},
+ {name:"雪球貓", b:"#ffffff", p:"#e6eef8", w:"#ffffff", e:"#e0a43a", k:"#f6c0cc", n:"#f2a3b3"},
+ {name:"斑點貓", b:"#d9cbb0", p:"#6e5a44", w:"#f4ecdc", e:"#5aa36a", k:"#e7a3b0", n:"#c9787f"},
+ {name:"煙灰貓", b:"#5d6170", p:"#44475a", w:"#8c90a0", e:"#9bd36a", k:"#c9a3b8", n:"#a88a9c"},
+ {name:"蜜桃貓", b:"#f6c3a8", p:"#e89a7a", w:"#fff0e6", e:"#4b8de8", k:"#f2a3b3", n:"#e8808f"},
+ {name:"薄荷貓", b:"#cfe8dc", p:"#9ccbb4", w:"#f2fbf6", e:"#d9822b", k:"#f2b3c0", n:"#e79aa8"},
+ {name:"夜空貓", b:"#2a2f55", p:"#1b1f3d", w:"#4a5088", e:"#ffe066", k:"#9f8ad6", n:"#9f8ad6"},
+ {name:"櫻花貓", b:"#f9d3df", p:"#eea4bb", w:"#fff3f7", e:"#6aa3e8", k:"#ee8aa8", n:"#e3708f"},
+ {name:"金幣貓", b:"#f2c94c", p:"#d4a72c", w:"#fff6cf", e:"#3fae6a", k:"#f2b0a0", n:"#d98b6a"},
+ {name:"彩虹貓", b:"#c3a6f2", p:"#8fd3f4", w:"#fff6d6", e:"#ff8a5c", k:"#f6a6c8", n:"#ee8aa8"},
+ {name:"黑帶貓老師", b:"#fbfbf7", p:"#2d2b33", w:"#ffffff", e:"#3f6fd8", k:"#f2b3c0", n:"#f2a3b3"}
+);
+const FOODS = [
+ {ic:"🐟",name:"小魚乾"},{ic:"🥫",name:"貓罐頭"},{ic:"🥣",name:"一碗乾乾"},{ic:"🦐",name:"鮮蝦凍乾"},{ic:"🥛",name:"貓咪牛奶"},
+ {ic:"🍥",name:"鮭魚肉泥"},{ic:"🧀",name:"起司零食"},{ic:"🌿",name:"貓草餅乾"},{ic:"🍣",name:"鮪魚生魚片"},{ic:"🍱",name:"豪華主食罐"},
+ {ic:"🎂",name:"貓咪生日蛋糕"},{ic:"🍤",name:"炸蝦造型零食"},{ic:"🫙",name:"手作肉泥罐"},{ic:"🍡",name:"貓咪糰子"},{ic:"🦞",name:"海鮮大拼盤"},
+ {ic:"🍮",name:"羊奶布丁"},{ic:"🧁",name:"貓咪杯子蛋糕"},{ic:"🍲",name:"暖暖貓咪火鍋"},{ic:"🥘",name:"主廚特製料理"},{ic:"👑",name:"皇家盛宴"}];
+const TOYS = [
+ {ic:"🧶",name:"毛線球"},{ic:"🐭",name:"玩具老鼠"},{ic:"🪶",name:"羽毛逗貓棒"},{ic:"🎾",name:"小網球"},{ic:"📦",name:"神秘紙箱"},
+ {ic:"🔔",name:"鈴鐺球"},{ic:"🦋",name:"蝴蝶逗貓棒"},{ic:"🔦",name:"雷射光點"},{ic:"🧸",name:"小熊抱抱"},{ic:"🎣",name:"釣魚逗貓竿"},
+ {ic:"🌀",name:"貓咪隧道"},{ic:"🎈",name:"小氣球"},{ic:"🧩",name:"益智餵食器"},{ic:"🪀",name:"溜溜球"},{ic:"🐠",name:"會動的小魚"},
+ {ic:"🗼",name:"貓跳台"},{ic:"🚀",name:"火箭貓抓板"},{ic:"🎠",name:"旋轉木馬玩具"},{ic:"🏰",name:"貓抓城堡"},{ic:"🎡",name:"貓咪摩天輪"}];
+const BEDS = [
+ {ic:"🧺",name:"藤編貓窩"},{ic:"🧣",name:"毛毛毯子"},{ic:"🛏️",name:"小小床鋪"},{ic:"🛋️",name:"沙發軟墊"},{ic:"☁️",name:"雲朵睡墊"},
+ {ic:"🧊",name:"夏日涼墊"},{ic:"🔥",name:"冬日暖暖墊"},{ic:"🌙",name:"月亮吊床"},{ic:"🏕️",name:"帳篷小窩"},{ic:"🪟",name:"窗台吊床"},
+ {ic:"🍩",name:"甜甜圈窩"},{ic:"🌸",name:"花朵睡墊"},{ic:"🐚",name:"貝殼小窩"},{ic:"🎁",name:"禮物盒窩"},{ic:"🌈",name:"彩虹地毯"},
+ {ic:"🛖",name:"小木屋窩"},{ic:"🎪",name:"馬戲團帳篷"},{ic:"🌟",name:"星星抱枕"},{ic:"🏯",name:"日式小屋"},{ic:"👑",name:"皇家天鵝絨墊"}];
+const RTYPES = ["cat","food","toy","bed"];
+const RTYPE_NAME = {cat:"貓咪", food:"貓糧", toy:"玩具", bed:"窩"};
+// 第 k 個獎勵需要多少句：前 8 個每 10 句，之後每 8 個間隔多 5 句
+function rewardGap(k){ return 10 + 5 * Math.floor(k / 8); }
+function rewardThreshold(k){ let t = 0; for(let i = 0; i <= k; i++) t += rewardGap(i); return t; }
+function rewardsEarned(pos){ let k = 0; while(rewardThreshold(k) <= pos) k++; return k; }
+function rarity(k){ return k < 16 ? "普通" : k < 40 ? "稀有 ✨" : k < 80 ? "史詩 💜" : "傳說 🌟"; }
+function rewardAt(k){
+  const type = RTYPES[k % 4], idx = Math.floor(k / 4);
+  const list = type === "cat" ? CATS : type === "food" ? FOODS : type === "toy" ? TOYS : BEDS;
+  return {type, item: list[idx % list.length], idx, copy: Math.floor(idx / list.length) + 1, rarity: rarity(k)};
+}
+function ownedCount(type, i, earned){ let n = 0; for(let k = 0; k < earned; k++){ const r = rewardAt(k); if(r.type === type && (r.idx % (type === "cat" ? CATS.length : type === "food" ? FOODS.length : type === "toy" ? TOYS.length : BEDS.length)) === i) n++; } return n; }
+function rewardPopupHtml(k){
+  const r = rewardAt(k);
+  if(r.type === "cat"){ pendingCat = r.item; return `<h2>🐱 新貓咪來了！</h2><canvas id="mCat"></canvas><p style="font-size:20px;font-weight:800">${r.item.name}</p><p class="muted">${r.rarity} · 念到第 ${rewardThreshold(k)} 句的獎勵</p>`; }
+  return `<div style="font-size:64px">${r.item.ic}</div><h2>獲得${RTYPE_NAME[r.type]}：${r.item.name}！</h2><p class="muted">${r.rarity} · 念到第 ${rewardThreshold(k)} 句的獎勵</p>`;
+}
 const HOUSES = ["溫馨小木屋","海邊小屋","花園洋房","樹屋","城堡"];
 const HOUSE_MAP = [
 "......rr......",
@@ -5665,6 +5716,7 @@ function nextCard(){
   S.todayCount += 1; S.pos += 1; session.count += 1;
   const rewards = [];
   if(S.todayCount === DAILY && S.lastDate !== t) rewards.push(...dayRewards(t));
+  if(rewardsEarned(S.pos) > rewardsEarned(S.pos - 1)) rewards.push(rewardPopupHtml(rewardsEarned(S.pos) - 1));
   if(S.pos % 100 === 0 && S.pos < SENT.length){
     const n = SENT[S.pos];
     rewards.push(`<div style="font-size:56px">🆙</div><h2>升級！Lv.${n.lv}</h2><p style="font-weight:800">${esc(n.label)}（${esc(n.cefr)}）</p><p class="muted">已經念完 ${S.pos} 句，接下來句子會再難一點。</p>`);
@@ -5690,14 +5742,6 @@ function dayRewards(t){
   S.streak = (S.lastDate === yesterday()) ? S.streak + 1 : 1;
   S.lastDate = t; S.daysDone += 1; S.stars += 1; S.best = Math.max(S.best, S.streak);
   out.push(`<div style="font-size:54px">⭐</div><h2>今天的 10 句完成，得到一顆小星星！</h2><p class="muted">連續 ${S.streak} 天 · 累積 ${S.daysDone} 天</p>`);
-  if(S.streak % 5 === 0){
-    const cat = CATS[S.cats % CATS.length]; S.cats += 1; pendingCat = cat;
-    out.push(`<h2>✨ 5 顆星星變成了貓咪！</h2><canvas id="mCat"></canvas><p style="font-size:20px;font-weight:800">${cat.name}</p><p class="muted">連續 ${S.streak} 天，太厲害了</p>`);
-  }
-  if(S.daysDone % 10 === 0){
-    const it = ITEMS[S.items % ITEMS.length]; S.items += 1;
-    out.push(`<div style="font-size:64px">${it.ic}</div><h2>獲得 ${it.name}！</h2><p class="muted">累積滿 ${S.daysDone} 天的獎勵</p>`);
-  }
   return out;
 }
 function endHtml(){
@@ -5741,28 +5785,30 @@ function render(){
   $("todayBar").style.width = Math.min(100, tc / DAILY * 100) + "%";
   $("todayTitle").textContent = tc >= DAILY ? "今天的目標完成了 🌟" : "今天的目標：10 句";
   $("startBtn").textContent = tc >= DAILY ? "再多練幾句（進度照算）" : tc ? "繼續今天的練習" : "開始今天的練習";
-  drawCat($("homeCat"), S.cats ? CATS[(S.cats-1) % CATS.length] : CATS[0], !S.cats);
-  const toCat = 5 - (st % 5), toItem = 10 - (S.daysDone % 10), toLv = 100 - (S.pos % 100), toHouse = 500 - (S.pos % 500);
+  const earned = rewardsEarned(S.pos);
+  let lastCatK = -1; for(let k = 0; k < earned; k++) if(rewardAt(k).type === "cat") lastCatK = k;
+  drawCat($("homeCat"), lastCatK >= 0 ? rewardAt(lastCatK).item : CATS[0], lastCatK < 0);
+  const toLv = 100 - (S.pos % 100), toHouse = 500 - (S.pos % 500);
+  const nr = rewardAt(earned), toR = rewardThreshold(earned) - S.pos;
   $("nextRewards").innerHTML =
+    `${nr.type === "cat" ? "🐱" : nr.item.ic} 再念 <b>${toR}</b> 句 → ${RTYPE_NAME[nr.type]}：${nr.type === "cat" ? nr.item.name : nr.item.name}<br>` +
     `🆙 再 <b>${toLv}</b> 句 → 升到下一級<br>` +
-    `🐱 再連續 <b>${toCat}</b> 天 → ${CATS[S.cats % CATS.length].name}<br>` +
-    `${ITEMS[S.items % ITEMS.length].ic} 再 <b>${toItem}</b> 天 → ${ITEMS[S.items % ITEMS.length].name}<br>` +
     `🏡 再 <b>${toHouse}</b> 句 → 解鎖一間貓咪的家` +
     (S.best ? `<br><span class="muted">最長連續紀錄：${S.best} 天</span>` : "");
   $("starWall").textContent = S.stars ? "⭐".repeat(Math.min(S.stars, 200)) + (S.stars > 200 ? " …" : "") : "還沒有星星，今天就拿第一顆吧！";
-  $("catCount").textContent = `（已收集 ${S.cats} 隻）`;
+  const catsOwned = Array.from({length: earned}, (_, k) => rewardAt(k)).filter(r => r.type === "cat").length;
+  $("catCount").textContent = `（已收集 ${catsOwned} 隻）`;
   const cg = $("catGrid"); cg.innerHTML = "";
   CATS.forEach((cat, i) => {
-    const owned = Math.floor(S.cats / CATS.length) + (i < S.cats % CATS.length ? 1 : 0);
+    const owned = ownedCount("cat", i, earned);
     const d = document.createElement("div"); d.className = "slot" + (owned ? "" : " locked");
     const cv = document.createElement("canvas"); drawCat(cv, cat, !owned);
     d.appendChild(cv); d.insertAdjacentHTML("beforeend", owned ? `${cat.name}${owned > 1 ? " ×"+owned : ""}` : "？？？");
     cg.appendChild(d);
   });
-  const ig = $("itemGrid"); ig.innerHTML = "";
-  ITEMS.forEach((it, i) => {
-    const owned = Math.floor(S.items / ITEMS.length) + (i < S.items % ITEMS.length ? 1 : 0);
-    ig.insertAdjacentHTML("beforeend", `<div class="item${owned ? "" : " locked"}"><span class="ic">${it.ic}</span>${owned ? it.name + (owned>1?" ×"+owned:"") : "？？？"}</div>`);
+  [["food", FOODS, "foodGrid"], ["toy", TOYS, "toyGrid"], ["bed", BEDS, "bedGrid"]].forEach(([type, list, id]) => {
+    const g = $(id); g.innerHTML = "";
+    list.forEach((it, i) => { const owned = ownedCount(type, i, earned); g.insertAdjacentHTML("beforeend", `<div class="item${owned ? "" : " locked"}"><span class="ic">${it.ic}</span>${owned ? it.name + (owned>1?" ×"+owned:"") : "？？？"}</div>`); });
   });
   const ha = $("houseArea"); ha.innerHTML = "";
   if(!S.houses) ha.innerHTML = `<div class="muted">念完 500 句就能幫貓咪們蓋第一個家 🏡</div>`;
@@ -5794,7 +5840,7 @@ document.querySelectorAll(".speed button[data-rate]").forEach(b => b.onclick = (
 $("reviewList").onclick = e => { const b = e.target.closest("[data-review]"); if(b) startReview(Number(b.dataset.review)); };
 $("exportBtn").onclick = () => { $("backupBox").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("backupBox").select(); };
 $("importBtn").onclick = () => {
-  try{ const d = JSON.parse(decodeURIComponent(escape(atob($("backupBox").value.trim())))); if(typeof d.pos !== "number") throw 0; S = Object.assign({}, DEFAULT, d); save(); render(); popup(`<h2>✅ 已還原</h2><p class="muted">總共念了 ${S.pos} 句、${S.cats} 隻貓</p>`); }
+  try{ const d = JSON.parse(decodeURIComponent(escape(atob($("backupBox").value.trim())))); if(typeof d.pos !== "number") throw 0; S = Object.assign({}, DEFAULT, d); save(); render(); popup(`<h2>✅ 已還原</h2><p class="muted">總共念了 ${S.pos} 句</p>`); }
   catch(e){ popup(`<h2>備份碼不正確</h2><p class="muted">請確認整段都有貼上。</p>`); }
 };
 $("micTestBtn").onclick = async () => {
