@@ -182,6 +182,13 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
       <div id="reviewList"></div>
     </div>
     <div class="card">
+      <div style="font-weight:800;margin-bottom:6px">🎙️ 麥克風測試</div>
+      <div class="muted" style="margin-bottom:8px">按下去後講幾句話：綠色條有跳動，就代表手機有收到你的聲音。</div>
+      <div class="progress" style="margin-bottom:10px;height:16px"><i id="micMeter" style="width:0%;background:var(--ok);transition:width .08s"></i></div>
+      <button class="btn small ghost" id="micTestBtn">開始測試（5 秒）</button>
+      <div class="muted" id="micTestMsg" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
       <div style="font-weight:800;margin-bottom:6px">備份進度</div>
       <div class="muted" style="margin-bottom:8px">進度存在這支手機的瀏覽器裡。換手機或清除資料前，先複製備份碼存起來。</div>
       <div class="grid2" style="margin-bottom:8px">
@@ -198,6 +205,7 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
   <button data-view="collection"><span>🐱</span>收集</button>
   <button data-view="review"><span>📚</span>複習</button>
 </nav>
+<div style="text-align:center;color:#7a7290;font-size:12px;padding:0 0 90px">版本 v3.2</div>
 
 <div class="modal hidden" id="modal"><div class="card" id="modalBody"></div></div>
 
@@ -617,6 +625,25 @@ $("importBtn").onclick = () => {
   try{ const d = JSON.parse(decodeURIComponent(escape(atob($("backupBox").value.trim())))); if(typeof d.pos !== "number") throw 0; S = Object.assign({}, DEFAULT, d); save(); render(); popup(`<h2>✅ 已還原</h2><p class="muted">總共念了 ${S.pos} 句、${S.cats} 隻貓</p>`); }
   catch(e){ popup(`<h2>備份碼不正確</h2><p class="muted">請確認整段都有貼上。</p>`); }
 };
+$("micTestBtn").onclick = async () => {
+  const msg = $("micTestMsg"), bar = $("micMeter");
+  msg.textContent = "請講話……";
+  let stream;
+  try{ stream = await getMic(); }
+  catch(e){ msg.textContent = "❌ 拿不到麥克風（" + ((e && e.name) || "錯誤") + "）。請到「設定 → Safari → 麥克風」改成允許。"; return; }
+  let ctx; try{ const C = window.AudioContext || window.webkitAudioContext; ctx = new C(); await ctx.resume(); }catch(e){ msg.textContent = "✅ 有拿到麥克風權限，但這台手機不支援音量顯示。"; return; }
+  const an = ctx.createAnalyser(); an.fftSize = 512; ctx.createMediaStreamSource(stream).connect(an);
+  const buf = new Uint8Array(an.fftSize); let peak = 0; const t0 = performance.now();
+  const tick = () => {
+    an.getByteTimeDomainData(buf); let sum = 0; for(let i = 0; i < buf.length; i++){ const v = (buf[i]-128)/128; sum += v*v; }
+    const lv = Math.sqrt(sum / buf.length); peak = Math.max(peak, lv); bar.style.width = Math.min(100, lv*400) + "%";
+    if(performance.now() - t0 < 5000) requestAnimationFrame(tick);
+    else { bar.style.width = "0%"; try{ ctx.close(); }catch(e){} releaseMic();
+      msg.textContent = peak > 0.03 ? "✅ 手機有收到你的聲音，麥克風正常。" : "⚠️ 麥克風有打開，但幾乎沒收到聲音。可能是其他 App 正在用麥克風，或要講大聲一點、離手機近一點。"; }
+  };
+  requestAnimationFrame(tick);
+};
+
 setMode(S.mode || ((IS_IOS || !SR) ? "rec" : "auto"));
 render();
 </script>
