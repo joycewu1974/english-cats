@@ -134,20 +134,22 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
           <button data-rate="1.05">正常</button>
         </div>
       </div>
-      <div class="hidden"><div class="speed" id="modeBox"><button data-mode="rec">錄音比對</button><button data-mode="auto">自動評分</button></div><button id="speakBtn">換我念</button></div>
-      <div id="phase" style="text-align:center;font-size:20px;font-weight:800;padding:14px 8px;border-radius:16px;background:#f4eee2;margin-bottom:8px">準備好了嗎？</div>
-      <div class="progress" style="margin-bottom:12px"><i id="meter" style="width:0%;background:var(--ok);transition:width .08s"></i></div>
-      <button class="btn orange" id="goBtn" style="margin-bottom:10px">▶️ 開始自動跟讀</button>
-      <div class="feedback" id="feedback">按「開始自動跟讀」：手機會先念一遍，接著自動錄你念的，念完會播放給你聽，再自動進到下一句。</div>
-      <div class="grid2" style="margin-bottom:10px">
-        <button class="btn" id="listenBtn">🔊 再聽原音</button>
-        <button class="btn ghost" id="playbackBtn" disabled>▶️ 再聽我的</button>
+      <div class="row between" style="margin-bottom:12px">
+        <span class="muted">跟讀方式</span>
+        <div class="speed" id="modeBox">
+          <button data-mode="rec">錄音比對</button>
+          <button data-mode="auto">自動評分</button>
+        </div>
       </div>
-      <div class="grid2" style="margin-bottom:10px">
-        <button class="btn ghost" id="againBtn">🔁 這句再來</button>
-        <button class="btn green" id="nextBtn">下一句 →</button>
+      <div class="grid2">
+        <button class="btn" id="listenBtn">🔊 聽一遍</button>
+        <button class="btn orange" id="speakBtn">🎤 換我念</button>
       </div>
-      <label class="row" style="justify-content:center;gap:8px;font-size:15px;color:var(--soft)"><input type="checkbox" id="autoNext" checked style="width:20px;height:20px"> 念完自動進到下一句</label>
+      <div class="feedback" id="feedback">先按「聽一遍」，再按「換我念」</div>
+      <div class="grid2">
+        <button class="btn ghost" id="playbackBtn" disabled>▶️ 再聽我的錄音</button>
+        <button class="btn green" id="nextBtn" disabled>下一句 →</button>
+      </div>
     </div>
   </section>
 
@@ -334,7 +336,7 @@ function colorWords(target, marks){
   let mi = 0;
   return target.split(/\s+/).map(w => { const n = norm(w).length; const ok = n === 0 || marks.slice(mi, mi+n).every(Boolean); mi += n; return `<span class="${ok?'word-ok':'word-miss'}">${esc(w)}</span>`; }).join(" ");
 }
-function stopAll(){ cycleId++; try{ player.pause(); player.onended = null; }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} if(listening){ try{ recog && recog.abort(); }catch(e){} } clearTimeout(recogTimer); clearTimeout(recTimer); stopRecording(); listening = false; }
+function stopAll(){ if(listening){ try{ recog && recog.abort(); }catch(e){} } clearTimeout(recogTimer); clearTimeout(recTimer); stopRecording(); listening = false; }
 
 /* ===== 麥克風：整個練習只開一次、保持開著（iPhone 上每句重開很容易失效） ===== */
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -358,11 +360,13 @@ async function startRecording(){
     mediaRec = mime ? new MediaRecorder(stream, {mimeType: mime}) : new MediaRecorder(stream);
     mediaRec.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
     mediaRec.onstop = () => {
-      if(!chunks.length){ setPhase("沒有錄到聲音", "#fbe5e3"); setFb("沒有錄到聲音，按「🔁 這句再來」再試一次。", "bad"); return; }
+      if(!chunks.length){ setFb("沒有錄到聲音，再按一次「換我念」試試。", "bad"); $("nextBtn").disabled = false; return; }
       if(audioURL) URL.revokeObjectURL(audioURL);
       audioURL = URL.createObjectURL(new Blob(chunks, {type: mediaRec.mimeType || "audio/mp4"}));
       $("playbackBtn").disabled = false;
-      afterRecording();
+      playMine();
+      setFb("▶️ 正在播放你的錄音。跟原音比一比：按「🔊 聽一遍」聽原音，覺得可以就按下一句。", "ok");
+      $("nextBtn").disabled = false;
     };
     mediaRec.start(250);
     return "ok";
@@ -429,94 +433,6 @@ function onAuto(){
   }, 300);
 }
 function setMode(m){ S.mode = m; save(); document.querySelectorAll("#modeBox button").forEach(b => b.classList.toggle("on", b.dataset.mode === m)); }
-
-/* ===== 全自動跟讀：手機念 → 自動錄你念 → 播放你的錄音 → 下一句 ===== */
-let cycleOn = false, cycleId = 0, actx = null, analyser = null, meterRAF = null;
-function setPhase(t, bg){ const el = $("phase"); el.textContent = t; el.style.background = bg || "#f4eee2"; }
-function ensureCtx(){
-  try{
-    if(!actx){ const C = window.AudioContext || window.webkitAudioContext; if(C) actx = new C(); }
-    if(actx && actx.state === "suspended") actx.resume();
-  }catch(e){}
-}
-function beep(){ try{ ensureCtx(); if(!actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.12); }catch(e){} }
-function speakThen(text, done){
-  let finished = false; const fin = () => { if(finished) return; finished = true; done(); };
-  try{
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = S.rate; if(voice) u.voice = voice;
-    u.onend = fin; u.onerror = fin;
-    speechSynthesis.speak(u);
-  }catch(e){ fin(); return; }
-  const words = text.split(/\s+/).length;
-  setTimeout(fin, (1500 + words * 520) / Math.max(S.rate, 0.6));
-}
-function watchLevel(onSilenceStop, maxMs, myId){
-  // 用音量偵測：念過話之後安靜 1.2 秒就自動停止
-  let heard = false, quietSince = 0; const start = performance.now();
-  if(analyser) analyser.disconnect && analyser.disconnect();
-  analyser = null;
-  try{ ensureCtx(); if(actx && micStream){ const src = actx.createMediaStreamSource(micStream); analyser = actx.createAnalyser(); analyser.fftSize = 512; src.connect(analyser); } }catch(e){ analyser = null; }
-  const buf = analyser ? new Uint8Array(analyser.fftSize) : null;
-  const tick = () => {
-    if(myId !== cycleId || !mediaRec || mediaRec.state !== "recording"){ $("meter").style.width = "0%"; return; }
-    const now = performance.now();
-    let level = 0;
-    if(analyser){ analyser.getByteTimeDomainData(buf); let sum = 0; for(let i = 0; i < buf.length; i++){ const v = (buf[i] - 128) / 128; sum += v * v; } level = Math.sqrt(sum / buf.length); }
-    $("meter").style.width = Math.min(100, level * 400) + "%";
-    if(level > 0.04){ heard = true; quietSince = 0; }
-    else if(heard){ if(!quietSince) quietSince = now; else if(now - quietSince > 1200) return onSilenceStop(); }
-    if(now - start > maxMs) return onSilenceStop();
-    meterRAF = requestAnimationFrame(tick);
-  };
-  meterRAF = requestAnimationFrame(tick);
-}
-async function runCycle(){
-  if(!session) return;
-  const myId = ++cycleId; const it = current();
-  try{ player.pause(); }catch(e){}
-  stopRecording();
-  $("playbackBtn").disabled = true;
-  setPhase("🔊 手機念給你聽…", "#e8eefc");
-  setFb("仔細聽發音和語調。");
-  speakThen(it.en, async () => {
-    if(myId !== cycleId || !session) return;
-    await new Promise(r => setTimeout(r, 250));
-    if(myId !== cycleId) return;
-    const r = await startRecording();
-    if(r !== "ok"){
-      setPhase("⚠️ 麥克風沒有開成功", "#fbe5e3");
-      setFb(r === "NotAllowedError" || r === "denied" ? "沒有麥克風權限：請到「設定 → Safari → 麥克風」選允許，再重新打開。可以先自己大聲跟念，再按下一句。" : "麥克風啟動失敗（"+r+"）。請關掉其他在用麥克風的 App，按「🔁 這句再來」重試。", "bad");
-      return;
-    }
-    beep();
-    setPhase("🎤 換你念！念完停一下就會自動結束", "#e2f5e8");
-    setFb("大聲跟著念：「" + it.en + "」");
-    const words = it.en.split(/\s+/).length;
-    watchLevel(() => { if(myId === cycleId) stopRecording(); }, 3000 + words * 700, myId);
-  });
-}
-// 錄音停止後：播放你的聲音，播完自動下一句
-function afterRecording(){
-  const myId = cycleId;
-  $("meter").style.width = "0%";
-  setPhase("▶️ 播放你的錄音", "#fff3d6");
-  setFb("聽聽看自己念得像不像。想再練就按「🔁 這句再來」。", "ok");
-  let moved = false;
-  const goNext = () => { if(moved || myId !== cycleId || !session) return; moved = true; if($("autoNext").checked){ setTimeout(() => { if(myId === cycleId && session) nextCard(); }, 700); } else setPhase("✅ 這句完成，按下一句繼續", "#e2f5e8"); };
-  player.onended = goNext;
-  playMine();
-  setTimeout(goNext, Math.max(4000, (chunks.length * 250) + 1500));
-}
-function startCycleFromTap(){
-  // 第一次一定要從按鈕觸發，iPhone 才允許播放聲音和使用麥克風
-  unlockPlayer(); ensureCtx();
-  try{ const warm = new SpeechSynthesisUtterance(" "); warm.volume = 0; speechSynthesis.speak(warm); }catch(e){}
-  getMic().then(() => { cycleOn = true; $("goBtn").classList.add("hidden"); runCycle(); })
-    .catch(e => { setPhase("⚠️ 需要麥克風權限", "#fbe5e3"); setFb("請允許使用麥克風（設定 → Safari → 麥克風 → 允許），再按一次開始。", "bad"); });
-}
-
 function showResult(item, heard, r){
   const html = `你念的：<span class="heard">${esc(heard || "（沒聽到）")}</span><br>${colorWords(item.en, r.marks)} <b>${r.pct}%</b>`;
   setFb((r.pct >= 70 ? "✅ 很棒！" : "再試一次，紅色的字多注意 👉 ") + html, r.pct >= 70 ? "ok" : "bad", true);
@@ -550,10 +466,10 @@ function renderCard(){
     $("nextBtn").textContent = session.idx === G.items.length-1 ? "完成 🎉" : "下一句 →";
   }
   $("pEn").textContent = it.en; $("pZh").textContent = it.zh;
-  $("nextBtn").disabled = false; $("playbackBtn").disabled = true; if(audioURL){ URL.revokeObjectURL(audioURL); audioURL = null; }
+  $("nextBtn").disabled = true; $("playbackBtn").disabled = true; if(audioURL){ URL.revokeObjectURL(audioURL); audioURL = null; }
   $("speakBtn").textContent = "🎤 換我念";
   setFb(S.mode === "auto" ? "先按「聽一遍」，再按「換我念」直接念，系統會幫你評分" : "先按「聽一遍」，再按「換我念」開始錄音，念完再按一次就會播放給你聽");
-  if(cycleOn){ setPhase("下一句…"); setTimeout(runCycle, 400); } else { $("phase").textContent = "準備好了嗎？"; $("goBtn").classList.remove("hidden"); }
+  setTimeout(() => speak(it.en), 250);
 }
 function nextCard(){
   stopAll();
@@ -587,7 +503,7 @@ function nextCard(){
   }
   renderCard();
 }
-function endSession(){ closeModal(); stopAll(); releaseMic(); cycleOn = false; session = null; show("home"); }
+function endSession(){ closeModal(); stopAll(); releaseMic(); session = null; show("home"); }
 function closeModal(){ $("modal").classList.add("hidden"); }
 function dayRewards(t){
   const out = [];
@@ -688,12 +604,11 @@ function render(){
 /* ================= 事件 ================= */
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
 $("startBtn").onclick = startNew;
-$("quitBtn").onclick = () => { stopAll(); releaseMic(); cycleOn = false; session = null; show("home"); };
-$("listenBtn").onclick = () => { unlockPlayer(); cycleId++; stopRecording(); try{ player.pause(); }catch(e){} setPhase("🔊 原音", "#e8eefc"); speak(current().en); };
-$("goBtn").onclick = startCycleFromTap;
-$("againBtn").onclick = () => { unlockPlayer(); ensureCtx(); if(!cycleOn){ startCycleFromTap(); return; } runCycle(); };
+$("quitBtn").onclick = () => { stopAll(); releaseMic(); session = null; show("home"); };
+$("listenBtn").onclick = () => { unlockPlayer(); try{ player.pause(); }catch(e){} speak(current().en); };
+$("speakBtn").onclick = onSpeak;
 $("nextBtn").onclick = nextCard;
-$("playbackBtn").onclick = () => { unlockPlayer(); cycleId++; player.onended = null; playMine(); };
+$("playbackBtn").onclick = () => { unlockPlayer(); playMine(); };
 document.querySelectorAll("#modeBox button").forEach(b => b.onclick = () => { if(b.dataset.mode === "auto" && !SR){ setFb("這個瀏覽器沒有自動評分功能，請用「錄音比對」。", "bad"); return; } stopAll(); autoFails = 0; setMode(b.dataset.mode); setFb(b.dataset.mode === "auto" ? "已切換成自動評分：按「換我念」後直接念。" : "已切換成錄音比對：按「換我念」錄音，念完再按一次就會播放。"); });
 document.querySelectorAll(".speed button[data-rate]").forEach(b => b.onclick = () => { S.rate = Number(b.dataset.rate); save(); render(); if(session) speak(current().en); });
 $("reviewList").onclick = e => { const b = e.target.closest("[data-review]"); if(b) startReview(Number(b.dataset.review)); };
